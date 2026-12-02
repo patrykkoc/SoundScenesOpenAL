@@ -9,6 +9,12 @@ namespace SoundScenesOpenAL_GUI
         private Scene _scene;
         private ScenePlayer _scenePlayer;
 
+        // Plik, z którego wczytano scenę - tu zapisuje "Zapisz"; null = nowa scena, jeszcze bez pliku
+        private string? _scenePath;
+
+        // Katalog scen w folderze programu - początkowy katalog okien wczytywania i zapisu
+        private static readonly string ScenesDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny");
+
         // Czy scena gra - tylko wtedy klawisze sterują słuchaczem (ustawiane w setPlaybackButtons)
         private bool _isPlaying;
 
@@ -54,7 +60,7 @@ namespace SoundScenesOpenAL_GUI
             using var openFileDialog = new OpenFileDialog();
             openFileDialog.Filter = "Pliki sceny (*.json)|*.json|Wszystkie pliki (*.*)|*.*";
             openFileDialog.Title = "Wybierz plik sceny";
-            openFileDialog.InitialDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny");
+            openFileDialog.InitialDirectory = ScenesDirectory;
 
 
 
@@ -68,6 +74,7 @@ namespace SoundScenesOpenAL_GUI
                 try
                 {
                     _scene = Scene.LoadFromJson(openFileDialog.FileName);
+                    _scenePath = openFileDialog.FileName;
                 }
                 catch (Exception ex)
                 {
@@ -148,6 +155,67 @@ namespace SoundScenesOpenAL_GUI
             toolStripButtonStop.Enabled = isPlaying;
             uruchomSceneToolStripMenuItem.Enabled = !isPlaying;
             zatrzymajSceneToolStripMenuItem.Enabled = isPlaying;
+
+            // Tworzenie i zapis sceny tylko, gdy nic nie gra
+            nowaScenaToolStripMenuItem.Enabled = !isPlaying;
+            zapiszToolStripMenuItem.Enabled = !isPlaying;
+            zapiszJakoToolStripMenuItem.Enabled = !isPlaying;
+        }
+
+        // Pusta scena: bez źródeł, słuchacz w (0, 0, 0) patrzący w -Z (wartości domyślne Listener)
+        private void nowaScenaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _scene = new Scene { Name = "Nowa scena" };
+            _scenePath = null;
+            setPlaybackButtons(isPlaying: false);
+        }
+
+        // Zapis do pliku, z którego scena pochodzi; nowa scena nie ma pliku, więc pyta o nazwę jak "Zapisz jako"
+        private void zapiszToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (_scenePath == null)
+                zapiszJakoToolStripMenuItem_Click(sender, e);
+            else
+                saveScene(_scenePath);
+        }
+
+        private void zapiszJakoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (_scene == null)
+                return;
+
+            using var saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "Pliki sceny (*.json)|*.json";
+            saveFileDialog.Title = "Zapisz scenę jako";
+            saveFileDialog.InitialDirectory = ScenesDirectory;
+            saveFileDialog.FileName = _scenePath != null ? Path.GetFileName(_scenePath) : "nowa_scena.json";
+
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            // Nowa scena dostaje nazwę z nazwy pliku - pod tą nazwą konsola pokazuje ją na liście scen
+            if (_scenePath == null)
+                _scene.Name = Path.GetFileNameWithoutExtension(saveFileDialog.FileName);
+
+            saveScene(saveFileDialog.FileName);
+        }
+
+        // Sprawdzenie i zapis; błąd daje komunikat, a scena w programie zostaje bez zmian
+        private void saveScene(string path)
+        {
+            if (_scene == null)
+                return;
+
+            try
+            {
+                _scene.Validate();
+                _scene.SaveToJson(path);
+                _scenePath = path;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Nie udało się zapisać sceny:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Sterowanie słuchaczem z klawiatury, te same klawisze co w konsoli.
@@ -206,6 +274,7 @@ namespace SoundScenesOpenAL_GUI
                 try
                 {
                     _scene = Scene.LoadFromJson(defaultScenePath);
+                    _scenePath = defaultScenePath;
                     setPlaybackButtons(isPlaying: false);
                 }
                 catch (Exception ex)

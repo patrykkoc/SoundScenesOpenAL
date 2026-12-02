@@ -35,6 +35,9 @@
             otwórzToolStripMenuItem1 = new ToolStripMenuItem();
             jSONToolStripMenuItem = new ToolStripMenuItem();
             zamknijToolStripMenuItem1 = new ToolStripMenuItem();
+            nowaScenaToolStripMenuItem = new ToolStripMenuItem();
+            zapiszToolStripMenuItem = new ToolStripMenuItem();
+            zapiszJakoToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1 = new ToolStrip();
             toolStripButtonStart = new ToolStripButton();
             toolStripButtonStop = new ToolStripButton();
@@ -53,7 +56,7 @@
             // 
             // plikToolStripMenuItem1
             // 
-            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { uruchomSceneToolStripMenuItem, zatrzymajSceneToolStripMenuItem, otwórzToolStripMenuItem1, zamknijToolStripMenuItem1 });
+            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, uruchomSceneToolStripMenuItem, zatrzymajSceneToolStripMenuItem, zamknijToolStripMenuItem1 });
             plikToolStripMenuItem1.Name = "plikToolStripMenuItem1";
             plikToolStripMenuItem1.Size = new Size(38, 20);
             plikToolStripMenuItem1.Text = "Plik";
@@ -95,7 +98,31 @@
             zamknijToolStripMenuItem1.Size = new Size(124, 22);
             zamknijToolStripMenuItem1.Text = "Zamknij";
             zamknijToolStripMenuItem1.Click += zamknijToolStripMenuItem1_Click;
-            // 
+            //
+            // nowaScenaToolStripMenuItem
+            //
+            nowaScenaToolStripMenuItem.Name = "nowaScenaToolStripMenuItem";
+            nowaScenaToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.N;
+            nowaScenaToolStripMenuItem.Size = new Size(180, 22);
+            nowaScenaToolStripMenuItem.Text = "Nowa scena";
+            nowaScenaToolStripMenuItem.Click += nowaScenaToolStripMenuItem_Click;
+            //
+            // zapiszToolStripMenuItem
+            //
+            zapiszToolStripMenuItem.Name = "zapiszToolStripMenuItem";
+            zapiszToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
+            zapiszToolStripMenuItem.Size = new Size(180, 22);
+            zapiszToolStripMenuItem.Text = "Zapisz";
+            zapiszToolStripMenuItem.Click += zapiszToolStripMenuItem_Click;
+            //
+            // zapiszJakoToolStripMenuItem
+            //
+            zapiszJakoToolStripMenuItem.Name = "zapiszJakoToolStripMenuItem";
+            zapiszJakoToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.S;
+            zapiszJakoToolStripMenuItem.Size = new Size(180, 22);
+            zapiszJakoToolStripMenuItem.Text = "Zapisz jako...";
+            zapiszJakoToolStripMenuItem.Click += zapiszJakoToolStripMenuItem_Click;
+            //
             // toolStrip1
             // 
             toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonStop });
@@ -154,6 +181,9 @@
         private ToolStripMenuItem otwórzToolStripMenuItem1;
         private ToolStripMenuItem jSONToolStripMenuItem;
         private ToolStripMenuItem zamknijToolStripMenuItem1;
+        private ToolStripMenuItem nowaScenaToolStripMenuItem;
+        private ToolStripMenuItem zapiszToolStripMenuItem;
+        private ToolStripMenuItem zapiszJakoToolStripMenuItem;
         private ToolStrip toolStrip1;
         private ToolStripButton toolStripButtonStart;
         private ToolStripButton toolStripButtonStop;
