@@ -15,6 +15,7 @@
   <ItemGroup>
     <None Include="..\Resources\**\*.wav" Link="Resources\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Resources\Sceny\*.json" Link="Resources\Sceny\%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
+    <None Include="..\Resources\Sceny\*.csv" Link="Resources\Sceny\%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
     <None Include="..\Resources\openal32.dll" Link="openal32.dll" CopyToOutputDirectory="Always" />
     <None Include="..\Resources\alsoft.ini" Link="alsoft.ini" CopyToOutputDirectory="Always" />
   </ItemGroup>
