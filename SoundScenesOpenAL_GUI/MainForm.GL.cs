@@ -65,7 +65,7 @@ namespace SoundScenesOpenAL_GUI
                     return;
 
                 // Tryb edycji (poza odtwarzaniem): lewy klik wybiera punkt na planszy zamiast obracać kamerę
-                if (trybEdycjiToolStripMenuItem.Checked && !_isPlaying)
+                if (isEditMode() && !_isPlaying)
                 {
                     pickFloorPoint(e.Location);
                     return;
@@ -107,12 +107,31 @@ namespace SoundScenesOpenAL_GUI
                 : _scene?.Listener;
         }
 
-        private void trybEdycjiToolStripMenuItem_CheckedChanged(object? sender, EventArgs e)
+        // Tryb edycji przełączany z trzech miejsc: przycisk "Edycja" na pasku narzędzi, menu Edycja i Ctrl+E.
+        // Wspólna obsługa: drugi przełącznik dostaje ten sam stan (zmiana na tę samą wartość nie wywołuje zdarzenia ponownie).
+        private void editMode_CheckedChanged(object? sender, EventArgs e)
         {
+            bool on = sender == toolStripButtonEdit ? toolStripButtonEdit.Checked : trybEdycjiToolStripMenuItem.Checked;
+            toolStripButtonEdit.Checked = on;
+            trybEdycjiToolStripMenuItem.Checked = on;
+
             _dragging = false;
-            statusLabel.Text = trybEdycjiToolStripMenuItem.Checked
-                ? "Tryb edycji: kliknij na planszy, aby wybrać miejsce źródła (obracanie kamery wyłączone)."
+            statusLabel.Text = on
+                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery wyłączone)."
                 : "";
+            updateEditModeView();
+        }
+
+        private bool isEditMode() => trybEdycjiToolStripMenuItem.Checked;
+
+        // Widoczne oznaczenie trybu: pomarańczowa etykieta "TRYB EDYCJI" w pasku stanu i celownik nad planszą.
+        // W trakcie odtwarzania klik obraca kamerę, więc wtedy zwykła strzałka. Wołane też z setPlaybackButtons.
+        private void updateEditModeView()
+        {
+            editModeLabel.Visible = isEditMode();
+            // _gl powstaje w OnLoad, a setPlaybackButtons bywa wołane wcześniej (wczytanie sceny w konstruktorze)
+            if (_gl != null)
+                _gl.Cursor = isEditMode() && !_isPlaying ? Cursors.Cross : Cursors.Default;
         }
 
         // Kliknięty punkt na podłodze otwiera okienko "Dodaj źródło"; po OK źródło trafia do sceny (zapis: Plik → Zapisz)

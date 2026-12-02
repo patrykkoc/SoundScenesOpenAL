@@ -191,6 +191,9 @@ namespace SoundScenesOpenAL_GUI
             nowaScenaToolStripMenuItem.Enabled = !isPlaying;
             zapiszToolStripMenuItem.Enabled = !isPlaying;
             zapiszJakoToolStripMenuItem.Enabled = !isPlaying;
+
+            // Kursor nad planszą zależy od trybu edycji i od tego, czy scena gra
+            updateEditModeView();
         }
 
         // Pusta scena: bez źródeł, słuchacz w (0, 0, 0) patrzący w -Z (wartości domyślne Listener)

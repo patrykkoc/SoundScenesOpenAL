@@ -42,7 +42,10 @@
             edycjaToolStripMenuItem = new ToolStripMenuItem();
             trybEdycjiToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
+            editModeLabel = new ToolStripStatusLabel();
             statusLabel = new ToolStripStatusLabel();
+            toolStripSeparatorEdit = new ToolStripSeparator();
+            toolStripButtonEdit = new ToolStripButton();
             toolStrip1 = new ToolStrip();
             toolStripButtonStart = new ToolStripButton();
             toolStripButtonStop = new ToolStripButton();
@@ -150,11 +153,11 @@
             trybEdycjiToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.E;
             trybEdycjiToolStripMenuItem.Size = new Size(180, 22);
             trybEdycjiToolStripMenuItem.Text = "Tryb edycji";
-            trybEdycjiToolStripMenuItem.CheckedChanged += trybEdycjiToolStripMenuItem_CheckedChanged;
+            trybEdycjiToolStripMenuItem.CheckedChanged += editMode_CheckedChanged;
             //
             // statusStrip1
             //
-            statusStrip1.Items.AddRange(new ToolStripItem[] { statusLabel });
+            statusStrip1.Items.AddRange(new ToolStripItem[] { editModeLabel, statusLabel });
             statusStrip1.Location = new Point(0, 428);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Size = new Size(800, 22);
@@ -164,11 +167,20 @@
             // statusLabel
             //
             statusLabel.Name = "statusLabel";
+            //
+            // editModeLabel
+            //
+            editModeLabel.BackColor = Color.Orange;
+            editModeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            editModeLabel.ForeColor = Color.Black;
+            editModeLabel.Name = "editModeLabel";
+            editModeLabel.Text = "TRYB EDYCJI";
+            editModeLabel.Visible = false;
             statusLabel.Size = new Size(0, 17);
             //
             // toolStrip1
             // 
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonStop });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonStop, toolStripSeparatorEdit, toolStripButtonEdit });
             toolStrip1.Location = new Point(0, 24);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Size = new Size(800, 25);
@@ -197,6 +209,19 @@
             toolStripButtonStop.Text = "Stop";
             toolStripButtonStop.ToolTipText = "Stop";
             toolStripButtonStop.Click += toolStripButtonStop_Click;
+            //
+            // toolStripSeparatorEdit
+            //
+            toolStripSeparatorEdit.Name = "toolStripSeparatorEdit";
+            //
+            // toolStripButtonEdit
+            //
+            toolStripButtonEdit.CheckOnClick = true;
+            toolStripButtonEdit.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            toolStripButtonEdit.Name = "toolStripButtonEdit";
+            toolStripButtonEdit.Text = "Edycja";
+            toolStripButtonEdit.ToolTipText = "Tryb edycji: kliknięcie na planszy dodaje źródło (Ctrl+E)";
+            toolStripButtonEdit.CheckedChanged += editMode_CheckedChanged;
             // 
             // MainForm
             // 
@@ -235,6 +260,9 @@
         private ToolStripMenuItem trybEdycjiToolStripMenuItem;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel statusLabel;
+        private ToolStripStatusLabel editModeLabel;
+        private ToolStripSeparator toolStripSeparatorEdit;
+        private ToolStripButton toolStripButtonEdit;
         private ToolStrip toolStrip1;
         private ToolStripButton toolStripButtonStart;
         private ToolStripButton toolStripButtonStop;
