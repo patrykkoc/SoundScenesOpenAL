@@ -23,7 +23,11 @@ namespace SoundScenesOpenAL_Library.Models
  
         public float Gain { get; set; } = 1.0f; // Głośność źródła dźwięku 1.0 = 100%
 
-        public float Pitch { get; set; } = 1.0f; // Wysokość dźwięku 1.0 = normalna wysokość 
+        public float Pitch { get; set; } = 1.0f; // Wysokość dźwięku 1.0 = normalna wysokość
+
+        // Odległość odniesienia w metrach (AL_REFERENCE_DISTANCE): bliżej niż ta odległość głośność już nie rośnie,
+        // dalej maleje jak ReferenceDistance / odległość. 1.0 = wartość domyślna OpenAL; 0 = brak tłumienia z odległością.
+        public float ReferenceDistance { get; set; } = 1.0f;
 
 
         public bool Loop { get; set; } = false;

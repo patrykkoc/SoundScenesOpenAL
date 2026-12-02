@@ -10,8 +10,9 @@ namespace SoundScenesOpenAL_Library
 
         //: base(src.Name,src.SoundFilePath,src.StartPosition,src.Velocity,src.Path,src.Gain, src.Pitch,src.Loop)   
         public ALSource(Source src) 
-        :base(src.Name,src.SoundFilePath,src.Path,src.Gain, src.Pitch,src.Loop)   
+        :base(src.Name,src.SoundFilePath,src.Path,src.Gain, src.Pitch,src.Loop)
         {
+            ReferenceDistance = src.ReferenceDistance;
             LoadBuffer();
         }
         public int BufferId { get; private set; }
@@ -38,6 +39,7 @@ namespace SoundScenesOpenAL_Library
             AL.Source(SourceId, ALSource3f.Velocity, 0f, 0f, 0f); // Set velocity to zero at initialization
             AL.Source(SourceId, ALSourcef.Gain, Gain);
             AL.Source(SourceId, ALSourcef.Pitch, Pitch);
+            AL.Source(SourceId, ALSourcef.ReferenceDistance, ReferenceDistance);
             AL.Source(SourceId, ALSourceb.Looping, Loop);
         }
 

@@ -1,0 +1,109 @@
+{
+  "Sources": [
+    {
+      "Name": "Samochód z przodu: podjazd do 0,25 m, postój, odjazd",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": -12
+          },
+          "Time": 0
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": -0.25
+          },
+          "Time": 4
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": -0.25
+          },
+          "Time": 6
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": -12
+          },
+          "Time": 10
+        }
+      ],
+      "Gain": 1,
+      "Pitch": 1,
+      "Loop": true
+    },
+    {
+      "Name": "Samochód z tyłu: podjazd do 0,25 m, postój, odjazd",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": 12
+          },
+          "Time": 11
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0.25
+          },
+          "Time": 15
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": 0.25
+          },
+          "Time": 17
+        },
+        {
+          "Position": {
+            "X": 0,
+            "Y": 0,
+            "Z": 12
+          },
+          "Time": 21
+        }
+      ],
+      "Gain": 1,
+      "Pitch": 1,
+      "Loop": true
+    }
+  ],
+  "Listener": {
+    "Position": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "OrientationForward": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "OrientationUp": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Velocity": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "Name": "Podjazd i odjazd przód/tył do 0,25 m - ReferenceDistance 1 m (domyślny)"
+}
