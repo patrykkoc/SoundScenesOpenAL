@@ -12,8 +12,9 @@ namespace SoundScenesOpenAL_Console
         // Pozycja menu: plik sceny i opis wyświetlany użytkownikowi
         private record SceneEntry(string Path, string Label);
 
-        // Tryb HRTF dla kolejnych odtwarzań; przełączany w menu klawiszem "h"
-        private static HrtfMode _hrtfMode = HrtfMode.Default;
+        // Tryb HRTF dla kolejnych odtwarzań; przełączany w menu klawiszem "h".
+        // Domyślnie włączony - sceny mają być binauralne.
+        private static HrtfMode _hrtfMode = HrtfMode.Enabled;
 
         public static void Main(string[] args)
         {
