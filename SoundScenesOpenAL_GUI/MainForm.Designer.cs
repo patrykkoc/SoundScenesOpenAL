@@ -34,6 +34,7 @@
             zatrzymajSceneToolStripMenuItem = new ToolStripMenuItem();
             otwórzToolStripMenuItem1 = new ToolStripMenuItem();
             jSONToolStripMenuItem = new ToolStripMenuItem();
+            cSVToolStripMenuItem = new ToolStripMenuItem();
             zamknijToolStripMenuItem1 = new ToolStripMenuItem();
             nowaScenaToolStripMenuItem = new ToolStripMenuItem();
             zapiszToolStripMenuItem = new ToolStripMenuItem();
@@ -84,7 +85,7 @@
             //
             // otwórzToolStripMenuItem1
             // 
-            otwórzToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { jSONToolStripMenuItem });
+            otwórzToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { jSONToolStripMenuItem, cSVToolStripMenuItem });
             otwórzToolStripMenuItem1.Name = "otwórzToolStripMenuItem1";
             otwórzToolStripMenuItem1.Size = new Size(124, 22);
             otwórzToolStripMenuItem1.Text = "Wczytaj";
@@ -96,6 +97,13 @@
             jSONToolStripMenuItem.Size = new Size(102, 22);
             jSONToolStripMenuItem.Text = "JSON";
             jSONToolStripMenuItem.Click += jSONToolStripMenuItem_Click;
+            //
+            // cSVToolStripMenuItem
+            //
+            cSVToolStripMenuItem.Name = "cSVToolStripMenuItem";
+            cSVToolStripMenuItem.Size = new Size(102, 22);
+            cSVToolStripMenuItem.Text = "CSV";
+            cSVToolStripMenuItem.Click += cSVToolStripMenuItem_Click;
             // 
             // zamknijToolStripMenuItem1
             // 
@@ -218,6 +226,7 @@
         private ToolStripMenuItem zatrzymajSceneToolStripMenuItem;
         private ToolStripMenuItem otwórzToolStripMenuItem1;
         private ToolStripMenuItem jSONToolStripMenuItem;
+        private ToolStripMenuItem cSVToolStripMenuItem;
         private ToolStripMenuItem zamknijToolStripMenuItem1;
         private ToolStripMenuItem nowaScenaToolStripMenuItem;
         private ToolStripMenuItem zapiszToolStripMenuItem;

@@ -1,5 +1,6 @@
 ﻿using SoundScenesOpenAL_Library;
 using SoundScenesOpenAL_Library.Audio;
+using SoundScenesOpenAL_Library.Import;
 using SoundScenesOpenAL_Library.Models;
 using System.Xml.Serialization;
 
@@ -88,6 +89,35 @@ namespace SoundScenesOpenAL_GUI
                 if (_scene != null)
                     setPlaybackButtons(isPlaying: false);
             }
+        }
+
+        // Scena z arkusza CSV (SceneCsvReader). Nie ma jeszcze pliku JSON, więc "Zapisz" zapyta o nazwę.
+        private void cSVToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "Arkusz sceny (*.csv)|*.csv|Wszystkie pliki (*.*)|*.*";
+            openFileDialog.Title = "Wybierz plik CSV ze sceną";
+            openFileDialog.InitialDirectory = ScenesDirectory;
+
+            if (openFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            _scenePlayer?.Stop();
+
+            // Jak przy JSON: błąd = komunikat, poprzednia scena zostaje
+            try
+            {
+                _scene = SceneCsvReader.Load(openFileDialog.FileName);
+                _scenePath = null;
+                statusLabel.Text = $"Wczytano z CSV: {_scene.Sources.Count} źródeł, {_scene.Duration:0.#} s. Zapisz jako JSON: Ctrl+S.";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Nie udało się wczytać sceny z CSV:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            if (_scene != null)
+                setPlaybackButtons(isPlaying: false);
         }
 
         private void uruchomSceneToolStripMenuItem_Click(object sender, EventArgs e)
@@ -189,7 +219,8 @@ namespace SoundScenesOpenAL_GUI
             saveFileDialog.Filter = "Pliki sceny (*.json)|*.json";
             saveFileDialog.Title = "Zapisz scenę jako";
             saveFileDialog.InitialDirectory = ScenesDirectory;
-            saveFileDialog.FileName = _scenePath != null ? Path.GetFileName(_scenePath) : "nowa_scena.json";
+            // Scena bez pliku (nowa albo z CSV) - podpowiedź z nazwy sceny, np. "wzor_sceny.json"
+            saveFileDialog.FileName = _scenePath != null ? Path.GetFileName(_scenePath) : _scene.Name + ".json";
 
             if (saveFileDialog.ShowDialog() != DialogResult.OK)
                 return;
