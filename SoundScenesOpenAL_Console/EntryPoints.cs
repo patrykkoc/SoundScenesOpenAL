@@ -1,5 +1,6 @@
 ﻿using SoundScenesOpenAL_Library;
 using SoundScenesOpenAL_Library.Audio;
+using SoundScenesOpenAL_Library.Import;
 using SoundScenesOpenAL_Library.Models;
 
 namespace SoundScenesOpenAL_Console
@@ -31,6 +32,7 @@ namespace SoundScenesOpenAL_Console
                 for (int i = 0; i < scenes.Count; i++)
                     Console.WriteLine($"{i + 1}. {scenes[i].Label}");
                 Console.WriteLine($"h. HRTF: {DescribeMode(_hrtfMode)} (zmień)");
+                Console.WriteLine("c. Wczytaj scenę z CSV i zapisz jako JSON");
                 Console.WriteLine("0. Wyjście");
                 Console.Write("Wybierz scenę: ");
 
@@ -42,6 +44,12 @@ namespace SoundScenesOpenAL_Console
                 if (input.Trim().Equals("h", StringComparison.OrdinalIgnoreCase))
                 {
                     _hrtfMode = NextMode(_hrtfMode);
+                    continue;
+                }
+
+                if (input.Trim().Equals("c", StringComparison.OrdinalIgnoreCase))
+                {
+                    ImportCsv();
                     continue;
                 }
 
@@ -84,6 +92,53 @@ namespace SoundScenesOpenAL_Console
                 }
             }
             return entries;
+        }
+
+        // Scena z pliku CSV zapisana jako JSON w katalogu scen (ta sama nazwa pliku) - potem jest na liście scen.
+        // Plik CSV: numer z listy plików .csv w katalogu scen albo pełna ścieżka.
+        private static void ImportCsv()
+        {
+            var csvFiles = Directory.Exists(ScenesDirectory)
+                ? Directory.GetFiles(ScenesDirectory, "*.csv").OrderBy(p => p).ToList()
+                : new List<string>();
+
+            Console.WriteLine();
+            Console.WriteLine("Pliki CSV w katalogu scen:");
+            for (int i = 0; i < csvFiles.Count; i++)
+                Console.WriteLine($"{i + 1}. {Path.GetFileName(csvFiles[i])}");
+            Console.Write("Numer pliku albo pełna ścieżka do pliku CSV (Enter = powrót): ");
+
+            string? input = Console.ReadLine()?.Trim().Trim('"');
+            if (string.IsNullOrEmpty(input))
+                return;
+
+            string csvPath = int.TryParse(input, out int choice) && choice >= 1 && choice <= csvFiles.Count
+                ? csvFiles[choice - 1]
+                : input;
+
+            try
+            {
+                var scene = SceneCsvReader.Load(csvPath);
+                string jsonPath = Path.Combine(ScenesDirectory, Path.GetFileNameWithoutExtension(csvPath) + ".json");
+
+                if (File.Exists(jsonPath))
+                {
+                    Console.Write($"Scena {Path.GetFileName(jsonPath)} już istnieje. Nadpisać? (t/n): ");
+                    if (!string.Equals(Console.ReadLine()?.Trim(), "t", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine("Nie zapisano.");
+                        return;
+                    }
+                }
+
+                Directory.CreateDirectory(ScenesDirectory);
+                scene.SaveToJson(jsonPath);
+                Console.WriteLine($"Zapisano scenę {Path.GetFileName(jsonPath)}: {scene.Sources.Count} źródeł, {scene.Duration:0.#} s. Jest teraz na liście scen.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Błąd: {ex.Message}");
+            }
         }
 
         // Odtwarzanie w osobnym wątku; postęp w jednej linii, klawisze sterują słuchaczem, Esc zatrzymuje scenę
