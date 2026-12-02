@@ -18,7 +18,8 @@ namespace SoundScenesOpenAL_Library.Import
     // - Sekcja "Źródła": jeden wiersz = jedno źródło. Obowiązkowe: Nazwa, Plik, X, Z, Start.
     //   Puste Głośność / Pętla / ReferenceDistance = wartości domyślne jak w JSON (1 / nie / 1).
     // - Sekcja "Ścieżki": jeden wiersz = jeden odcinek ruchu (PathBuilder.AddSegment), w kolejności wierszy.
-    //   Odcinek zaczyna się tam, gdzie skończył się poprzedni. Źródło bez odcinków stoi do końca sceny.
+    //   Odcinek zaczyna się tam, gdzie skończył się poprzedni. Postój = prędkość 0 (Kierunek może być pusty).
+    //   Źródło bez odcinków stoi do końca sceny; scena z samych takich źródeł trwa 0 s - wtedy dodaj postój.
     // - Kolumny rozpoznawane po nagłówku (kolejność dowolna, wielkość liter bez znaczenia).
     // - Liczby z przecinkiem (polski Excel) albo kropką. Wiersze puste i zaczynające się od "#" są pomijane.
     // - Plik musi być w UTF-8 (w Excelu: "CSV UTF-8"), inaczej polskie litery w nagłówkach się psują.
@@ -169,9 +170,12 @@ namespace SoundScenesOpenAL_Library.Import
             if (!sourcesByName.TryGetValue(name, out var source))
                 throw new InvalidDataException($"Wiersz {lineNumber}: odcinek dla nieznanego źródła \"{name}\" (brak go w sekcji \"{SourcesSection}\").");
 
-            float direction = RequiredNumber(fields, header, "Kierunek", lineNumber);
             float speed = RequiredNumber(fields, header, "Prędkość", lineNumber);
             float endTime = RequiredNumber(fields, header, "Koniec", lineNumber);
+            // Przy postoju (prędkość 0) kierunek nic nie zmienia, więc może zostać pusty
+            float direction = speed == 0f && OptionalText(fields, header, "Kierunek") == null
+                ? 0f
+                : RequiredNumber(fields, header, "Kierunek", lineNumber);
             try
             {
                 PathBuilder.AddSegment(source.Path, direction, speed, endTime);

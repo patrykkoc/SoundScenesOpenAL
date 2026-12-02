@@ -1,7 +1,8 @@
 ﻿# Wzór sceny do edycji w Excelu. Zapisuj jako "CSV UTF-8 (rozdzielany przecinkami)". Wiersze zaczynające się od # są pomijane.
 # Osie: X = prawo, Z = tył (słuchacz w 0;0 patrzy w -Z). Kierunek w stopniach: 0 = przód, 90 = prawo, 180 = tył, 270 = lewo.
 # Źródła: Nazwa, Plik, X, Z [m], Start [s] obowiązkowe. Głośność (0..1, domyślnie 1), Pętla (tak/nie, domyślnie nie), ReferenceDistance [m] (domyślnie 1) opcjonalne.
-# Ścieżki: jeden wiersz = jeden odcinek ruchu: Kierunek [°], Prędkość [m/s], Koniec [s]. Prędkość 0 = postój. Źródło bez odcinków stoi do końca sceny.
+# Ścieżki: jeden wiersz = jeden odcinek ruchu: Kierunek [°], Prędkość [m/s], Koniec [s]. Postój = prędkość 0 (Kierunek może być pusty).
+# Źródło bez odcinków stoi do końca sceny, ale scena z samych takich źródeł trwa 0 s - wtedy dodaj mu postój, np. Dron;;0;10.
 Źródła
 Nazwa;Plik;X;Z;Start;Głośność;Pętla;ReferenceDistance
 Auto;Resources/dzwiekiMono/samochod.wav;-12;-3;0;;tak;
@@ -14,3 +15,4 @@ Auto;90;6;2
 Auto;0;0;4
 Auto;0;6;6
 Kroki;180;1,5;8
+Dron;;0;10

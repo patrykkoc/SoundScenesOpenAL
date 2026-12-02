@@ -94,9 +94,12 @@ namespace SoundScenesOpenAL_GUI
                     continue;
                 rowNumber++;
 
-                float direction = ParseCell(row, columnDirection, rowNumber);
                 float speed = ParseCell(row, columnSpeed, rowNumber);
                 float endTime = ParseCell(row, columnEndTime, rowNumber);
+                // Przy postoju (prędkość 0) kierunek nic nie zmienia, więc może zostać pusty
+                float direction = speed == 0f && CellText(row, columnDirection).Length == 0
+                    ? 0f
+                    : ParseCell(row, columnDirection, rowNumber);
                 try
                 {
                     PathBuilder.AddSegment(path, direction, speed, endTime);
@@ -118,10 +121,15 @@ namespace SoundScenesOpenAL_GUI
             };
         }
 
-        // Liczba z komórki; przecinek i kropka jako separator dziesiętny (jak w planowanym CSV)
+        private static string CellText(DataGridViewRow row, DataGridViewColumn column)
+        {
+            return Convert.ToString(row.Cells[column.Index].Value)?.Trim() ?? "";
+        }
+
+        // Liczba z komórki; przecinek i kropka jako separator dziesiętny (jak w CSV)
         private static float ParseCell(DataGridViewRow row, DataGridViewColumn column, int rowNumber)
         {
-            string text = Convert.ToString(row.Cells[column.Index].Value)?.Trim() ?? "";
+            string text = CellText(row, column);
             if (!float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
                 || !float.IsFinite(value))
                 throw new FormatException($"Odcinek {rowNumber}, kolumna \"{column.HeaderText}\": \"{text}\" nie jest liczbą.");

@@ -196,19 +196,19 @@
             //
             // labelSegments
             //
-            labelSegments.AutoSize = true;
-            labelSegments.Location = new Point(12, 255);
+            labelSegments.Location = new Point(12, 250);
             labelSegments.Name = "labelSegments";
-            labelSegments.Text = "&Odcinki ruchu (pusta tabela = źródło stoi do końca sceny):";
+            labelSegments.Size = new Size(436, 45);
+            labelSegments.Text = "&Odcinki ruchu. Postój: prędkość 0 i czas końca (kierunek można zostawić pusty). Pusta tabela = źródło stoi do końca sceny, ale scena z samych takich źródeł trwa 0 s.";
             //
             // gridSegments
             //
             gridSegments.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             gridSegments.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             gridSegments.Columns.AddRange(new DataGridViewColumn[] { columnDirection, columnSpeed, columnEndTime });
-            gridSegments.Location = new Point(12, 275);
+            gridSegments.Location = new Point(12, 298);
             gridSegments.Name = "gridSegments";
-            gridSegments.Size = new Size(436, 150);
+            gridSegments.Size = new Size(436, 132);
             gridSegments.TabIndex = 9;
             //
             // columnDirection
