@@ -38,16 +38,21 @@
             nowaScenaToolStripMenuItem = new ToolStripMenuItem();
             zapiszToolStripMenuItem = new ToolStripMenuItem();
             zapiszJakoToolStripMenuItem = new ToolStripMenuItem();
+            edycjaToolStripMenuItem = new ToolStripMenuItem();
+            trybEdycjiToolStripMenuItem = new ToolStripMenuItem();
+            statusStrip1 = new StatusStrip();
+            statusLabel = new ToolStripStatusLabel();
             toolStrip1 = new ToolStrip();
             toolStripButtonStart = new ToolStripButton();
             toolStripButtonStop = new ToolStripButton();
             menuStrip1.SuspendLayout();
+            statusStrip1.SuspendLayout();
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1 });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(800, 24);
@@ -123,6 +128,36 @@
             zapiszJakoToolStripMenuItem.Text = "Zapisz jako...";
             zapiszJakoToolStripMenuItem.Click += zapiszJakoToolStripMenuItem_Click;
             //
+            // edycjaToolStripMenuItem
+            //
+            edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { trybEdycjiToolStripMenuItem });
+            edycjaToolStripMenuItem.Name = "edycjaToolStripMenuItem";
+            edycjaToolStripMenuItem.Size = new Size(56, 20);
+            edycjaToolStripMenuItem.Text = "Edycja";
+            //
+            // trybEdycjiToolStripMenuItem
+            //
+            trybEdycjiToolStripMenuItem.CheckOnClick = true;
+            trybEdycjiToolStripMenuItem.Name = "trybEdycjiToolStripMenuItem";
+            trybEdycjiToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.E;
+            trybEdycjiToolStripMenuItem.Size = new Size(180, 22);
+            trybEdycjiToolStripMenuItem.Text = "Tryb edycji";
+            trybEdycjiToolStripMenuItem.CheckedChanged += trybEdycjiToolStripMenuItem_CheckedChanged;
+            //
+            // statusStrip1
+            //
+            statusStrip1.Items.AddRange(new ToolStripItem[] { statusLabel });
+            statusStrip1.Location = new Point(0, 428);
+            statusStrip1.Name = "statusStrip1";
+            statusStrip1.Size = new Size(800, 22);
+            statusStrip1.TabIndex = 3;
+            statusStrip1.Text = "statusStrip1";
+            //
+            // statusLabel
+            //
+            statusLabel.Name = "statusLabel";
+            statusLabel.Size = new Size(0, 17);
+            //
             // toolStrip1
             // 
             toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonStop });
@@ -160,6 +195,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(statusStrip1);
             Controls.Add(toolStrip1);
             Controls.Add(menuStrip1);
             MainMenuStrip = menuStrip1;
@@ -167,6 +203,8 @@
             Text = "SoundScenesGUI";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
+            statusStrip1.ResumeLayout(false);
+            statusStrip1.PerformLayout();
             toolStrip1.ResumeLayout(false);
             toolStrip1.PerformLayout();
             ResumeLayout(false);
@@ -184,6 +222,10 @@
         private ToolStripMenuItem nowaScenaToolStripMenuItem;
         private ToolStripMenuItem zapiszToolStripMenuItem;
         private ToolStripMenuItem zapiszJakoToolStripMenuItem;
+        private ToolStripMenuItem edycjaToolStripMenuItem;
+        private ToolStripMenuItem trybEdycjiToolStripMenuItem;
+        private StatusStrip statusStrip1;
+        private ToolStripStatusLabel statusLabel;
         private ToolStrip toolStrip1;
         private ToolStripButton toolStripButtonStart;
         private ToolStripButton toolStripButtonStop;

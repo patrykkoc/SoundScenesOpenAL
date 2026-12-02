@@ -1,4 +1,5 @@
 ﻿using SoundScenesOpenAL_Library;
+using SoundScenesOpenAL_Library.Audio;
 using SoundScenesOpenAL_Library.Models;
 using System.Xml.Serialization;
 
@@ -108,8 +109,8 @@ namespace SoundScenesOpenAL_GUI
                 return;
             }
 
-            // Stwórz player i uruchom
-            var player = new ScenePlayer(_scene);
+            // Stwórz player i uruchom; HRTF włączony jak w konsoli - sceny mają być binauralne
+            var player = new ScenePlayer(_scene, HrtfMode.Enabled);
             _scenePlayer = player;
             setPlaybackButtons(isPlaying: true);
 

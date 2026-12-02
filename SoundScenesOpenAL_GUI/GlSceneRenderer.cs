@@ -35,28 +35,8 @@ namespace SoundScenesOpenAL_GUI
                            float yawDeg, float pitchDeg, float distance)
         {
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-            float aspect = width > 0 && height > 0 ? width / (float)height : 1f;
-            var projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(60f), aspect, 0.1f, 2000f);
-
-            // Kamera krąży wokół słuchacza, więc podąża za nim, gdy się porusza
-            var target = listener?.Position ?? ModelVector3.Zero;
-
-            // konwersja kątów do radianów
-            float yaw = MathHelper.DegreesToRadians(yawDeg);
-            float pitch = MathHelper.DegreesToRadians(pitchDeg);
-
-            // sferycznie: obrót wokół celu
-            var camOffset = new ModelVector3(
-                distance * (float)(Math.Cos(pitch) * Math.Cos(yaw)),
-                distance * (float)(Math.Sin(pitch)),
-                distance * (float)(Math.Cos(pitch) * Math.Sin(yaw))
-            );
-            var camPos = target + camOffset;
-
-            var view = Matrix4.LookAt(
-                new TKVector3(camPos.X, camPos.Y, camPos.Z),
-                new TKVector3(target.X, target.Y, target.Z),
-                TKVector3.UnitY);
+            ComputeCamera(listener, width, height, yawDeg, pitchDeg, distance,
+                          out var projection, out var view, out var camPos, out var target);
 
             GL.MatrixMode(MatrixMode.Projection);
             GL.LoadMatrix(ref projection);
@@ -79,6 +59,72 @@ namespace SoundScenesOpenAL_GUI
                 bool active = PathInterpolator.TryGetState(src.Path, currentTime, out var p, out _);
                 DrawSourcePoint(p, active);
             }
+        }
+
+        // Kamera w jednym miejscu - używana przy rysowaniu (Render) i przy klikaniu na planszy (TryPickFloor),
+        // żeby punkt kliknięcia zawsze zgadzał się z tym, co widać
+        private static void ComputeCamera(Listener? listener, int width, int height, float yawDeg, float pitchDeg, float distance,
+                                          out Matrix4 projection, out Matrix4 view, out ModelVector3 camPos, out ModelVector3 target)
+        {
+            float aspect = width > 0 && height > 0 ? width / (float)height : 1f;
+            projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(60f), aspect, 0.1f, 2000f);
+
+            // Kamera krąży wokół słuchacza, więc podąża za nim, gdy się porusza
+            target = listener?.Position ?? ModelVector3.Zero;
+
+            // konwersja kątów do radianów
+            float yaw = MathHelper.DegreesToRadians(yawDeg);
+            float pitch = MathHelper.DegreesToRadians(pitchDeg);
+
+            // sferycznie: obrót wokół celu
+            var camOffset = new ModelVector3(
+                distance * (float)(Math.Cos(pitch) * Math.Cos(yaw)),
+                distance * (float)(Math.Sin(pitch)),
+                distance * (float)(Math.Cos(pitch) * Math.Sin(yaw))
+            );
+            camPos = target + camOffset;
+
+            view = Matrix4.LookAt(
+                new TKVector3(camPos.X, camPos.Y, camPos.Z),
+                new TKVector3(target.X, target.Y, target.Z),
+                TKVector3.UnitY);
+        }
+
+        // Punkt na podłodze (Y = 0) pod kursorem: promień z kamery przez piksel (mouseX, mouseY) przecięty z płaszczyzną Y = 0.
+        // false, gdy promień nie trafia w podłogę przed kamerą (kursor nad horyzontem albo kamera pod podłogą patrzy w dół).
+        public bool TryPickFloor(Listener? listener, int mouseX, int mouseY, int width, int height,
+                                 float yawDeg, float pitchDeg, float distance, out ModelVector3 point)
+        {
+            point = ModelVector3.Zero;
+            if (width <= 0 || height <= 0)
+                return false;
+
+            ComputeCamera(listener, width, height, yawDeg, pitchDeg, distance, out var projection, out var view, out _, out _);
+
+            // Piksel -> współrzędne znormalizowane -1..1 (oś Y ekranu rośnie w dół, w OpenGL w górę)
+            float ndcX = 2f * mouseX / width - 1f;
+            float ndcY = 1f - 2f * mouseY / height;
+
+            // OpenTK mnoży wektor-wiersz przez macierz (v * view * projection), więc odwracamy ten sam iloczyn.
+            // Punkty na bliskiej (-1) i dalekiej (1) płaszczyźnie widoku leżą na promieniu przez kursor
+            var inverse = Matrix4.Invert(view * projection);
+            var near = new OpenTK.Mathematics.Vector4(ndcX, ndcY, -1f, 1f) * inverse;
+            var far = new OpenTK.Mathematics.Vector4(ndcX, ndcY, 1f, 1f) * inverse;
+            var origin = near.Xyz / near.W;
+            var direction = far.Xyz / far.W - origin;
+
+            // Promień równoległy do podłogi nigdy jej nie przetnie
+            if (direction.Y == 0f)
+                return false;
+
+            // origin + t * direction ma Y = 0; t w 0..1 = przecięcie między bliską a daleką płaszczyzną widoku
+            float t = -origin.Y / direction.Y;
+            if (t < 0f || t > 1f)
+                return false;
+
+            var hit = origin + direction * t;
+            point = new ModelVector3(hit.X, 0f, hit.Z);
+            return true;
         }
 
         // Osie OpenAL: X - prawo (czerwona), Y - góra (zielona), Z - tył (niebieska); przód słuchacza to -Z

@@ -32,6 +32,9 @@ namespace SoundScenesOpenAL_GUI
                 Dock = DockStyle.Fill
             };
             Controls.Add(_gl);
+            // Dock.Fill na wierzchu kolejności: wypełnia miejsce, które zostaje po menu, pasku narzędzi i pasku stanu,
+            // zamiast wchodzić pod nie (WinForms układa dokowane kontrolki od końca kolekcji Controls)
+            _gl.BringToFront();
 
             _gl.Load += (_, __) =>
             {
@@ -43,11 +46,7 @@ namespace SoundScenesOpenAL_GUI
             {
                 // w Paint przed wywołaniem renderer
                 float t = _scenePlayer?.CurrentTime ?? 0f;
-                // W trakcie odtwarzania słuchacz z ListenerControl (ruch z klawiatury), poza nim pozycja startowa ze sceny
-                var listener = _isPlaying && _scenePlayer != null
-                    ? _scenePlayer.ListenerControl.ToListener()
-                    : _scene?.Listener;
-                _renderer.Render(_scene, listener, t, _gl.ClientSize.Width, _gl.ClientSize.Height,
+                _renderer.Render(_scene, currentListener(), t, _gl.ClientSize.Width, _gl.ClientSize.Height,
                                 _camYaw, _camPitch, _camDistance);
                 _gl.SwapBuffers();
 
@@ -62,11 +61,18 @@ namespace SoundScenesOpenAL_GUI
             // w OnLoad (po utworzeniu _gl):
             _gl.MouseDown += (s, e) =>
             {
-                if (e.Button == MouseButtons.Left)
+                if (e.Button != MouseButtons.Left)
+                    return;
+
+                // Tryb edycji (poza odtwarzaniem): lewy klik wybiera punkt na planszy zamiast obracać kamerę
+                if (trybEdycjiToolStripMenuItem.Checked && !_isPlaying)
                 {
-                    _dragging = true;
-                    _lastMouse = e.Location;
+                    pickFloorPoint(e.Location);
+                    return;
                 }
+
+                _dragging = true;
+                _lastMouse = e.Location;
             };
             _gl.MouseUp += (s, e) =>
             {
@@ -90,6 +96,33 @@ namespace SoundScenesOpenAL_GUI
                 _camDistance -= e.Delta * 0.1f;
                 _camDistance = Math.Clamp(_camDistance, 10f, 300f);
             };
+        }
+
+        // W trakcie odtwarzania słuchacz z ListenerControl (ruch z klawiatury), poza nim pozycja startowa ze sceny.
+        // Ten sam słuchacz przy rysowaniu i przy klikaniu - kamera krąży wokół niego
+        private SoundScenesOpenAL_Library.Models.Listener? currentListener()
+        {
+            return _isPlaying && _scenePlayer != null
+                ? _scenePlayer.ListenerControl.ToListener()
+                : _scene?.Listener;
+        }
+
+        private void trybEdycjiToolStripMenuItem_CheckedChanged(object? sender, EventArgs e)
+        {
+            _dragging = false;
+            statusLabel.Text = trybEdycjiToolStripMenuItem.Checked
+                ? "Tryb edycji: kliknij na planszy, aby wybrać miejsce źródła (obracanie kamery wyłączone)."
+                : "";
+        }
+
+        // Na razie tylko pokazuje wybrany punkt w pasku stanu - okienko "Dodaj źródło" to kolejny krok
+        private void pickFloorPoint(Point mouse)
+        {
+            if (_renderer.TryPickFloor(currentListener(), mouse.X, mouse.Y, _gl.ClientSize.Width, _gl.ClientSize.Height,
+                                       _camYaw, _camPitch, _camDistance, out var point))
+                statusLabel.Text = $"Wybrany punkt: X = {point.X:0.00} m, Z = {point.Z:0.00} m";
+            else
+                statusLabel.Text = "Kliknięcie poza planszą (nad horyzontem) - wybierz punkt na podłodze.";
         }
     }
 }
