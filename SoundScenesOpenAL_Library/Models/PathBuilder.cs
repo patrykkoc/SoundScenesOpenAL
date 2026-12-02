@@ -16,7 +16,7 @@ namespace SoundScenesOpenAL_Library.Models
         public static Vector3 DirectionFromAngle(float angleDegrees)
         {
             if (!float.IsFinite(angleDegrees))
-                throw new ArgumentException($"Kierunek {angleDegrees} musi być liczbą.", nameof(angleDegrees));
+                throw new ArgumentException($"Kierunek {angleDegrees} musi być liczbą.");
 
             float halfTurns = angleDegrees / 180f;
             return new Vector3(float.SinPi(halfTurns), 0f, -float.CosPi(halfTurns));
@@ -28,13 +28,13 @@ namespace SoundScenesOpenAL_Library.Models
         public static void AddSegment(List<MovementPoint> path, float angleDegrees, float speed, float endTime)
         {
             if (path == null || path.Count == 0)
-                throw new ArgumentException("Ścieżka musi mieć punkt startowy, zanim dopisze się odcinek.", nameof(path));
+                throw new ArgumentException("Ścieżka musi mieć punkt startowy, zanim dopisze się odcinek.");
             if (!float.IsFinite(speed) || speed < 0f)
-                throw new ArgumentException($"Prędkość {speed} musi być liczbą >= 0.", nameof(speed));
+                throw new ArgumentException($"Prędkość {speed} musi być liczbą >= 0.");
 
             var last = path[path.Count - 1];
             if (!float.IsFinite(endTime) || endTime <= last.Time)
-                throw new ArgumentException($"Czas końca odcinka {endTime} s musi być większy niż czas poprzedniego punktu ({last.Time} s).", nameof(endTime));
+                throw new ArgumentException($"Czas końca odcinka {endTime} s musi być większy niż czas poprzedniego punktu ({last.Time} s).");
 
             float distance = speed * (endTime - last.Time);
             var end = last.Position + DirectionFromAngle(angleDegrees) * distance;

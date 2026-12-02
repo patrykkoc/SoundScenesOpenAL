@@ -115,14 +115,39 @@ namespace SoundScenesOpenAL_GUI
                 : "";
         }
 
-        // Na razie tylko pokazuje wybrany punkt w pasku stanu - okienko "Dodaj źródło" to kolejny krok
+        // Kliknięty punkt na podłodze otwiera okienko "Dodaj źródło"; po OK źródło trafia do sceny (zapis: Plik → Zapisz)
         private void pickFloorPoint(Point mouse)
         {
-            if (_renderer.TryPickFloor(currentListener(), mouse.X, mouse.Y, _gl.ClientSize.Width, _gl.ClientSize.Height,
-                                       _camYaw, _camPitch, _camDistance, out var point))
-                statusLabel.Text = $"Wybrany punkt: X = {point.X:0.00} m, Z = {point.Z:0.00} m";
-            else
+            if (_scene == null)
+            {
+                statusLabel.Text = "Brak sceny - utwórz nową (Ctrl+N) albo wczytaj istniejącą (Ctrl+O).";
+                return;
+            }
+
+            if (!_renderer.TryPickFloor(currentListener(), mouse.X, mouse.Y, _gl.ClientSize.Width, _gl.ClientSize.Height,
+                                        _camYaw, _camPitch, _camDistance, out var point))
+            {
                 statusLabel.Text = "Kliknięcie poza planszą (nad horyzontem) - wybierz punkt na podłodze.";
+                return;
+            }
+
+            using var form = new AddSourceForm(point.X, point.Z);
+            if (form.ShowDialog(this) != DialogResult.OK || form.CreatedSource == null)
+                return;
+
+            // Ta sama kontrola co przy wczytywaniu i zapisie; błędne źródło nie zostaje w scenie
+            var source = form.CreatedSource;
+            _scene.AddSource(source);
+            try
+            {
+                _scene.Validate();
+                statusLabel.Text = $"Dodano źródło \"{source.Name}\". Zapisz scenę: Ctrl+S.";
+            }
+            catch (Exception ex)
+            {
+                _scene.RemoveSource(source);
+                MessageBox.Show($"Nie dodano źródła:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
