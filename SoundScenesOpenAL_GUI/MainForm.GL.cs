@@ -16,6 +16,8 @@ namespace SoundScenesOpenAL_GUI
         // 46 m = dawne 70 m przybliżone o dwa ząbki kółka myszy (ząbek: Delta 120 * 0.1 = 12 m, patrz MouseWheel)
         private float _camDistance = 46f;
         private bool _dragging;
+        // Przycisk, którym zaczęto obracanie (lewy albo środkowy) - obrót kończy puszczenie tego samego przycisku
+        private MouseButtons _dragButton;
         private Point _lastMouse;
 
         protected override void OnLoad(EventArgs e)
@@ -63,22 +65,24 @@ namespace SoundScenesOpenAL_GUI
             // w OnLoad (po utworzeniu _gl):
             _gl.MouseDown += (s, e) =>
             {
-                if (e.Button != MouseButtons.Left)
-                    return;
-
                 // Tryb edycji (poza odtwarzaniem): lewy klik wybiera punkt na planszy zamiast obracać kamerę
-                if (isEditMode() && !_isPlaying)
+                if (e.Button == MouseButtons.Left && isEditMode() && !_isPlaying)
                 {
                     pickFloorPoint(e.Location);
                     return;
                 }
 
+                // Obracanie: lewy przycisk (poza trybem edycji) albo środkowy (zawsze, także w trybie edycji)
+                if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Middle)
+                    return;
+
                 _dragging = true;
+                _dragButton = e.Button;
                 _lastMouse = e.Location;
             };
             _gl.MouseUp += (s, e) =>
             {
-                if (e.Button == MouseButtons.Left)
+                if (e.Button == _dragButton)
                     _dragging = false;
             };
             _gl.MouseMove += (s, e) =>
@@ -119,7 +123,7 @@ namespace SoundScenesOpenAL_GUI
 
             _dragging = false;
             statusLabel.Text = on
-                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery wyłączone). Lista po prawej: edycja i usuwanie."
+                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery: środkowy przycisk myszy). Lista po prawej: edycja i usuwanie."
                 : "";
             updateEditModeView();
         }
