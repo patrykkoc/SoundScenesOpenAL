@@ -30,9 +30,10 @@ namespace SoundScenesOpenAL_GUI
             ['Z'] = new[] { 0f, 1f, 1f, 1f,   1f, 1f, 0f, 0f,   0f, 0f, 1f, 0f },
             ['-'] = new[] { 0f, 0.5f, 0.7f, 0.5f },
         };
-        // listener: bieżący słuchacz (w trakcie odtwarzania przesuwany klawiszami), a nie ten zapisany w scenie
+        // listener: bieżący słuchacz (w trakcie odtwarzania przesuwany klawiszami), a nie ten zapisany w scenie;
+        // highlighted: źródło zaznaczone na liście w trybie edycji (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy
         public void Render(Scene? scene, Listener? listener, float currentTime, int width, int height,
-                           float yawDeg, float pitchDeg, float distance)
+                           float yawDeg, float pitchDeg, float distance, Source? highlighted = null)
         {
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
             ComputeCamera(listener, width, height, yawDeg, pitchDeg, distance,
@@ -55,11 +56,15 @@ namespace SoundScenesOpenAL_GUI
                 DrawListener(listener);
             foreach (var src in scene.Sources)
             {
-                DrawPath(src);
+                bool isHighlighted = src == highlighted;
+                DrawPath(src, isHighlighted);
                 bool active = PathInterpolator.TryGetState(src.Path, currentTime, out var p, out _);
-                DrawSourcePoint(p, active);
+                DrawSourcePoint(p, active, isHighlighted);
             }
         }
+
+        // Kolor zaznaczonego źródła: jasny błękit - odróżnia się od pomarańczowych ścieżek, żółtego słuchacza i osi
+        private const float HighlightR = 0.3f, HighlightG = 0.9f, HighlightB = 1f;
 
         // Kamera w jednym miejscu - używana przy rysowaniu (Render) i przy klikaniu na planszy (TryPickFloor),
         // żeby punkt kliknięcia zawsze zgadzał się z tym, co widać
@@ -199,21 +204,24 @@ namespace SoundScenesOpenAL_GUI
             GL.End();
         }
 
-        private void DrawPath(Source src)
+        private void DrawPath(Source src, bool highlighted)
         {
             if (src.Path == null || src.Path.Count == 0) return;
             GL.Begin(PrimitiveType.LineStrip);
-            GL.Color3(0.9f, 0.7f, 0.3f);
+            if (highlighted) GL.Color3(HighlightR, HighlightG, HighlightB); else GL.Color3(0.9f, 0.7f, 0.3f);
             foreach (var mp in src.Path)
                 GL.Vertex3(mp.Position.X, mp.Position.Y, mp.Position.Z);
             GL.End();
         }
 
-        private void DrawSourcePoint(ModelVector3 p, bool active)
+        private void DrawSourcePoint(ModelVector3 p, bool active, bool highlighted)
         {
-            GL.PointSize(8f);
+            // Zaznaczone źródło większe (12 zamiast 8 pikseli), żeby było widać je także na tle innych punktów
+            GL.PointSize(highlighted ? 12f : 8f);
             GL.Begin(PrimitiveType.Points);
-            if (active) GL.Color3(1f, 0.5f, 0.2f); else GL.Color3(0.5f, 0.5f, 0.5f);
+            if (highlighted) GL.Color3(HighlightR, HighlightG, HighlightB);
+            else if (active) GL.Color3(1f, 0.5f, 0.2f);
+            else GL.Color3(0.5f, 0.5f, 0.5f);
             GL.Vertex3(p.X, p.Y, p.Z);
             GL.End();
         }

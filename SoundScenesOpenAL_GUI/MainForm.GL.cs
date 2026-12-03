@@ -46,8 +46,10 @@ namespace SoundScenesOpenAL_GUI
             {
                 // w Paint przed wywołaniem renderer
                 float t = _scenePlayer?.CurrentTime ?? 0f;
+                // Źródło wybrane na liście wyróżnione na planszy - tylko w trybie edycji, gdy lista jest widoczna
+                var highlighted = isEditMode() ? selectedSource() : null;
                 _renderer.Render(_scene, currentListener(), t, _gl.ClientSize.Width, _gl.ClientSize.Height,
-                                _camYaw, _camPitch, _camDistance);
+                                _camYaw, _camPitch, _camDistance, highlighted);
                 _gl.SwapBuffers();
 
                // GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
@@ -117,7 +119,7 @@ namespace SoundScenesOpenAL_GUI
 
             _dragging = false;
             statusLabel.Text = on
-                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery wyłączone)."
+                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery wyłączone). Lista po prawej: edycja i usuwanie."
                 : "";
             updateEditModeView();
         }
@@ -129,6 +131,9 @@ namespace SoundScenesOpenAL_GUI
         private void updateEditModeView()
         {
             editModeLabel.Visible = isEditMode();
+            // Lista źródeł po prawej tylko w trybie edycji; w trakcie odtwarzania widoczna, ale bez Edytuj/Usuń
+            panelSources.Visible = isEditMode();
+            updateSourceButtons();
             // _gl powstaje w OnLoad, a setPlaybackButtons bywa wołane wcześniej (wczytanie sceny w konstruktorze)
             if (_gl != null)
                 _gl.Cursor = isEditMode() && !_isPlaying ? Cursors.Cross : Cursors.Default;
@@ -161,12 +166,108 @@ namespace SoundScenesOpenAL_GUI
             {
                 _scene.Validate();
                 statusLabel.Text = $"Dodano źródło \"{source.Name}\". Zapisz scenę: Ctrl+S.";
+                refreshSourceList(source);
             }
             catch (Exception ex)
             {
                 _scene.RemoveSource(source);
                 MessageBox.Show($"Nie dodano źródła:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // ---- Lista źródeł (panel po prawej w trybie edycji) ----
+        // Pozycja na liście = indeks w _scene.Sources (nazwy źródeł mogą się powtarzać, więc nie szukamy po nazwie).
+
+        // Odświeżenie po każdej zmianie sceny (wczytanie, nowa scena, dodanie, edycja, usunięcie); select = źródło do zaznaczenia
+        private void refreshSourceList(SoundScenesOpenAL_Library.Models.Source? select = null)
+        {
+            listSources.BeginUpdate();
+            listSources.Items.Clear();
+            if (_scene != null)
+            {
+                foreach (var source in _scene.Sources)
+                    listSources.Items.Add(source.Name);
+                if (select != null)
+                    listSources.SelectedIndex = _scene.Sources.IndexOf(select);
+            }
+            listSources.EndUpdate();
+            updateSourceButtons();
+        }
+
+        private SoundScenesOpenAL_Library.Models.Source? selectedSource()
+        {
+            int index = listSources.SelectedIndex;
+            return _scene != null && index >= 0 && index < _scene.Sources.Count ? _scene.Sources[index] : null;
+        }
+
+        // Edycja i usuwanie zmieniają listę źródeł, którą czyta wątek odtwarzania - więc tylko, gdy scena nie gra
+        private void updateSourceButtons()
+        {
+            bool enabled = !_isPlaying && selectedSource() != null;
+            buttonEditSource.Enabled = enabled;
+            buttonDeleteSource.Enabled = enabled;
+        }
+
+        private void listSources_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            updateSourceButtons();
+        }
+
+        // Enter = Edytuj, Delete = Usuń (jak przyciski pod listą)
+        private void listSources_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+                buttonEditSource_Click(sender, e);
+            else if (e.KeyCode == Keys.Delete)
+                buttonDeleteSource_Click(sender, e);
+            else
+                return;
+            e.Handled = true;
+        }
+
+        // To samo okienko co przy dodawaniu, wypełnione danymi źródła; po OK nowe źródło zastępuje stare w tym samym miejscu listy
+        private void buttonEditSource_Click(object? sender, EventArgs e)
+        {
+            var old = selectedSource();
+            if (old == null || _isPlaying)
+                return;
+
+            using var form = new AddSourceForm(old);
+            if (form.ShowDialog(this) != DialogResult.OK || form.CreatedSource == null)
+                return;
+
+            int index = _scene.Sources.IndexOf(old);
+            var edited = form.CreatedSource;
+            _scene.Sources[index] = edited;
+            try
+            {
+                _scene.Validate();
+                statusLabel.Text = $"Zmieniono źródło \"{edited.Name}\". Zapisz scenę: Ctrl+S.";
+                refreshSourceList(edited);
+            }
+            catch (Exception ex)
+            {
+                _scene.Sources[index] = old;
+                MessageBox.Show($"Nie zmieniono źródła:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void buttonDeleteSource_Click(object? sender, EventArgs e)
+        {
+            var source = selectedSource();
+            if (source == null || _isPlaying)
+                return;
+
+            if (MessageBox.Show($"Usunąć źródło \"{source.Name}\"?", "Usuń źródło",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            // Po usunięciu zaznaczenie przechodzi na następne źródło (albo ostatnie), żeby można było usuwać po kolei
+            int index = _scene.Sources.IndexOf(source);
+            _scene.RemoveSource(source);
+            var next = _scene.Sources.Count > 0 ? _scene.Sources[Math.Min(index, _scene.Sources.Count - 1)] : null;
+            refreshSourceList(next);
+            statusLabel.Text = $"Usunięto źródło \"{source.Name}\". Zapisz scenę: Ctrl+S.";
         }
     }
 }

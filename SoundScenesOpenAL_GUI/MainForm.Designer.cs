@@ -49,9 +49,17 @@
             toolStrip1 = new ToolStrip();
             toolStripButtonStart = new ToolStripButton();
             toolStripButtonStop = new ToolStripButton();
+            panelSources = new Panel();
+            listSources = new ListBox();
+            panelSourceButtons = new Panel();
+            buttonEditSource = new Button();
+            buttonDeleteSource = new Button();
+            labelSources = new Label();
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
             toolStrip1.SuspendLayout();
+            panelSources.SuspendLayout();
+            panelSourceButtons.SuspendLayout();
             SuspendLayout();
             // 
             // menuStrip1
@@ -222,12 +230,71 @@
             toolStripButtonEdit.Text = "Edycja";
             toolStripButtonEdit.ToolTipText = "Tryb edycji: kliknięcie na planszy dodaje źródło (Ctrl+E)";
             toolStripButtonEdit.CheckedChanged += editMode_CheckedChanged;
-            // 
+            //
+            // panelSources
+            //
+            panelSources.Controls.Add(listSources);
+            panelSources.Controls.Add(panelSourceButtons);
+            panelSources.Controls.Add(labelSources);
+            panelSources.Dock = DockStyle.Right;
+            panelSources.Name = "panelSources";
+            panelSources.Padding = new Padding(4);
+            panelSources.Size = new Size(200, 379);
+            panelSources.TabIndex = 4;
+            panelSources.Visible = false;
+            //
+            // labelSources
+            //
+            labelSources.Dock = DockStyle.Top;
+            labelSources.Name = "labelSources";
+            labelSources.Size = new Size(192, 20);
+            labelSources.Text = "Źródła w scenie:";
+            //
+            // listSources
+            //
+            listSources.Dock = DockStyle.Fill;
+            listSources.IntegralHeight = false;
+            listSources.Name = "listSources";
+            listSources.TabIndex = 0;
+            listSources.SelectedIndexChanged += listSources_SelectedIndexChanged;
+            listSources.DoubleClick += buttonEditSource_Click;
+            listSources.KeyDown += listSources_KeyDown;
+            //
+            // panelSourceButtons
+            //
+            panelSourceButtons.Controls.Add(buttonEditSource);
+            panelSourceButtons.Controls.Add(buttonDeleteSource);
+            panelSourceButtons.Dock = DockStyle.Bottom;
+            panelSourceButtons.Name = "panelSourceButtons";
+            panelSourceButtons.Size = new Size(192, 35);
+            //
+            // buttonEditSource
+            //
+            buttonEditSource.Location = new Point(0, 6);
+            buttonEditSource.Name = "buttonEditSource";
+            buttonEditSource.Size = new Size(94, 27);
+            buttonEditSource.TabIndex = 1;
+            buttonEditSource.Text = "Edytuj...";
+            buttonEditSource.UseVisualStyleBackColor = true;
+            buttonEditSource.Click += buttonEditSource_Click;
+            //
+            // buttonDeleteSource
+            //
+            buttonDeleteSource.Location = new Point(98, 6);
+            buttonDeleteSource.Name = "buttonDeleteSource";
+            buttonDeleteSource.Size = new Size(94, 27);
+            buttonDeleteSource.TabIndex = 2;
+            buttonDeleteSource.Text = "Usuń";
+            buttonDeleteSource.UseVisualStyleBackColor = true;
+            buttonDeleteSource.Click += buttonDeleteSource_Click;
+            //
             // MainForm
-            // 
+            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            // Panel dodany jako pierwszy = dokowany po paskach, więc zajmuje prawą stronę między paskiem narzędzi a paskiem stanu
+            Controls.Add(panelSources);
             Controls.Add(statusStrip1);
             Controls.Add(toolStrip1);
             Controls.Add(menuStrip1);
@@ -240,6 +307,8 @@
             statusStrip1.PerformLayout();
             toolStrip1.ResumeLayout(false);
             toolStrip1.PerformLayout();
+            panelSourceButtons.ResumeLayout(false);
+            panelSources.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -266,5 +335,11 @@
         private ToolStrip toolStrip1;
         private ToolStripButton toolStripButtonStart;
         private ToolStripButton toolStripButtonStop;
+        private Panel panelSources;
+        private Label labelSources;
+        private ListBox listSources;
+        private Panel panelSourceButtons;
+        private Button buttonEditSource;
+        private Button buttonDeleteSource;
     }
 }

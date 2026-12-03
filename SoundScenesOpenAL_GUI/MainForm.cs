@@ -88,6 +88,7 @@ namespace SoundScenesOpenAL_GUI
                 // Bez żadnej wczytanej sceny Start zostaje wyłączony
                 if (_scene != null)
                     setPlaybackButtons(isPlaying: false);
+                refreshSourceList();
             }
         }
 
@@ -118,6 +119,7 @@ namespace SoundScenesOpenAL_GUI
 
             if (_scene != null)
                 setPlaybackButtons(isPlaying: false);
+            refreshSourceList();
         }
 
         private void uruchomSceneToolStripMenuItem_Click(object sender, EventArgs e)
@@ -202,6 +204,7 @@ namespace SoundScenesOpenAL_GUI
             _scene = new Scene { Name = "Nowa scena" };
             _scenePath = null;
             setPlaybackButtons(isPlaying: false);
+            refreshSourceList();
         }
 
         // Zapis do pliku, z którego scena pochodzi; nowa scena nie ma pliku, więc pyta o nazwę jak "Zapisz jako"
@@ -311,6 +314,7 @@ namespace SoundScenesOpenAL_GUI
                     _scene = Scene.LoadFromJson(defaultScenePath);
                     _scenePath = defaultScenePath;
                     setPlaybackButtons(isPlaying: false);
+                    refreshSourceList();
                 }
                 catch (Exception ex)
                 {
