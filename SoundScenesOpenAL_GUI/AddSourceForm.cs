@@ -22,11 +22,23 @@ namespace SoundScenesOpenAL_GUI
         // Pitch nie ma pola w okienku - przy edycji przechodzi bez zmian, nowe źródło dostaje domyślne 1
         private readonly float _pitch = 1f;
 
+        // Zmiana pozycji startowej X/Z w okienku - MainForm przesuwa wtedy znacznik klikniętego miejsca na planszy
+        public event EventHandler? StartPositionChanged;
+
+        // Bieżąca pozycja startowa z pól okienka (w metrach)
+        public float StartX => (float)numericX.Value;
+        public float StartZ => (float)numericZ.Value;
+
         public AddSourceForm(float startX, float startZ)
         {
             InitializeComponent();
             numericX.Value = ClampToRange(numericX, startX);
             numericZ.Value = ClampToRange(numericZ, startZ);
+
+            // Podpięte po wypełnieniu pól. NumericUpDown zgłasza zmianę po strzałce/kółku albo po zatwierdzeniu
+            // wpisanej liczby (Enter, przejście do innego pola), a nie przy każdej wpisanej cyfrze
+            numericX.ValueChanged += (_, _) => StartPositionChanged?.Invoke(this, EventArgs.Empty);
+            numericZ.ValueChanged += (_, _) => StartPositionChanged?.Invoke(this, EventArgs.Empty);
         }
 
         // Edycja istniejącego źródła: pola wypełnione jego danymi, odcinki odczytane ze ścieżki (PathBuilder.TryGetSegments)

@@ -162,11 +162,13 @@ namespace SoundScenesOpenAL_GUI
                 return;
             }
 
-            // Znacznik widoczny, dopóki okienko jest otwarte (timer odświeża planszę także w trakcie ShowDialog);
-            // po OK źródło rysuje się już normalnie, po Anuluj nic nie zostaje
+            // Znacznik widoczny, dopóki okienko jest otwarte (timer odświeża planszę także w trakcie ShowDialog)
+            // i przesuwa się razem ze zmianą X/Z w okienku; po OK źródło rysuje się już normalnie, po Anuluj nic nie zostaje.
+            // Pozycja znacznika brana z pól, bo pole mogło przyciąć kliknięty punkt do swojego zakresu
             using var form = new AddSourceForm(point.X, point.Z);
+            form.StartPositionChanged += (_, _) => _pickMarker = new System.Numerics.Vector3(form.StartX, 0f, form.StartZ);
             DialogResult result;
-            _pickMarker = point;
+            _pickMarker = new System.Numerics.Vector3(form.StartX, 0f, form.StartZ);
             try
             {
                 result = form.ShowDialog(this);
