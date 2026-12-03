@@ -241,7 +241,6 @@
             panelSources.Padding = new Padding(4);
             panelSources.Size = new Size(200, 379);
             panelSources.TabIndex = 4;
-            panelSources.Visible = false;
             //
             // labelSources
             //

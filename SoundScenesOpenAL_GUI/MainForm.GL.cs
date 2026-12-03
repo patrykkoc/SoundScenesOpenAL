@@ -51,8 +51,8 @@ namespace SoundScenesOpenAL_GUI
             {
                 // w Paint przed wywołaniem renderer
                 float t = _scenePlayer?.CurrentTime ?? 0f;
-                // Źródło wybrane na liście wyróżnione na planszy - tylko w trybie edycji, gdy lista jest widoczna
-                var highlighted = isEditMode() ? selectedSource() : null;
+                // Źródło wybrane na liście wyróżnione na planszy (lista widoczna zawsze, także poza trybem edycji)
+                var highlighted = selectedSource();
                 _renderer.Render(_scene, currentListener(), t, _gl.ClientSize.Width, _gl.ClientSize.Height,
                                 _camYaw, _camPitch, _camDistance, highlighted, _pickMarker);
                 _gl.SwapBuffers();
@@ -138,8 +138,7 @@ namespace SoundScenesOpenAL_GUI
         private void updateEditModeView()
         {
             editModeLabel.Visible = isEditMode();
-            // Lista źródeł po prawej tylko w trybie edycji; w trakcie odtwarzania widoczna, ale bez Edytuj/Usuń
-            panelSources.Visible = isEditMode();
+            // Lista źródeł po prawej widoczna zawsze; Edytuj/Usuń działają tylko w trybie edycji i poza odtwarzaniem
             updateSourceButtons();
             // _gl powstaje w OnLoad, a setPlaybackButtons bywa wołane wcześniej (wczytanie sceny w konstruktorze)
             if (_gl != null)
@@ -222,10 +221,15 @@ namespace SoundScenesOpenAL_GUI
             return _scene != null && index >= 0 && index < _scene.Sources.Count ? _scene.Sources[index] : null;
         }
 
-        // Edycja i usuwanie zmieniają listę źródeł, którą czyta wątek odtwarzania - więc tylko, gdy scena nie gra
+        // Edytować i usuwać można tylko w trybie edycji (poza nim lista służy do podglądu) i tylko, gdy scena nie gra -
+        // edycja i usuwanie zmieniają listę źródeł, którą czyta wątek odtwarzania.
+        // Wspólny warunek dla przycisków, podwójnego kliknięcia i klawiszy Enter/Delete
+        private bool canChangeSources() => isEditMode() && !_isPlaying && selectedSource() != null;
+
+        // Poza trybem edycji przyciski są wyszarzone, a nie ukryte (jak pozostałe wyłączone polecenia)
         private void updateSourceButtons()
         {
-            bool enabled = !_isPlaying && selectedSource() != null;
+            bool enabled = canChangeSources();
             buttonEditSource.Enabled = enabled;
             buttonDeleteSource.Enabled = enabled;
         }
@@ -250,9 +254,9 @@ namespace SoundScenesOpenAL_GUI
         // To samo okienko co przy dodawaniu, wypełnione danymi źródła; po OK nowe źródło zastępuje stare w tym samym miejscu listy
         private void buttonEditSource_Click(object? sender, EventArgs e)
         {
-            var old = selectedSource();
-            if (old == null || _isPlaying)
+            if (!canChangeSources())
                 return;
+            var old = selectedSource()!;
 
             using var form = new AddSourceForm(old);
             if (form.ShowDialog(this) != DialogResult.OK || form.CreatedSource == null)
@@ -276,9 +280,9 @@ namespace SoundScenesOpenAL_GUI
 
         private void buttonDeleteSource_Click(object? sender, EventArgs e)
         {
-            var source = selectedSource();
-            if (source == null || _isPlaying)
+            if (!canChangeSources())
                 return;
+            var source = selectedSource()!;
 
             if (MessageBox.Show($"Usunąć źródło \"{source.Name}\"?", "Usuń źródło",
                                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
