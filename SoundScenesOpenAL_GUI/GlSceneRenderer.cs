@@ -29,6 +29,17 @@ namespace SoundScenesOpenAL_GUI
             ['Y'] = new[] { 0f, 1f, 0.5f, 0.5f,   1f, 1f, 0.5f, 0.5f,   0.5f, 0.5f, 0.5f, 0f },
             ['Z'] = new[] { 0f, 1f, 1f, 1f,   1f, 1f, 0f, 0f,   0f, 0f, 1f, 0f },
             ['-'] = new[] { 0f, 0.5f, 0.7f, 0.5f },
+            // Cyfry do opisów siatki - kształt jak na wyświetlaczu siedmiosegmentowym (prostokąt dzielony w połowie wysokości)
+            ['0'] = new[] { 0f, 0f, 1f, 0f,   1f, 0f, 1f, 1f,   1f, 1f, 0f, 1f,   0f, 1f, 0f, 0f },
+            ['1'] = new[] { 0.5f, 0f, 0.5f, 1f,   0.2f, 0.7f, 0.5f, 1f },
+            ['2'] = new[] { 0f, 1f, 1f, 1f,   1f, 1f, 1f, 0.5f,   1f, 0.5f, 0f, 0.5f,   0f, 0.5f, 0f, 0f,   0f, 0f, 1f, 0f },
+            ['3'] = new[] { 0f, 1f, 1f, 1f,   1f, 1f, 1f, 0f,   1f, 0f, 0f, 0f,   0f, 0.5f, 1f, 0.5f },
+            ['4'] = new[] { 0f, 1f, 0f, 0.5f,   0f, 0.5f, 1f, 0.5f,   1f, 1f, 1f, 0f },
+            ['5'] = new[] { 1f, 1f, 0f, 1f,   0f, 1f, 0f, 0.5f,   0f, 0.5f, 1f, 0.5f,   1f, 0.5f, 1f, 0f,   1f, 0f, 0f, 0f },
+            ['6'] = new[] { 1f, 1f, 0f, 1f,   0f, 1f, 0f, 0f,   0f, 0f, 1f, 0f,   1f, 0f, 1f, 0.5f,   1f, 0.5f, 0f, 0.5f },
+            ['7'] = new[] { 0f, 1f, 1f, 1f,   1f, 1f, 1f, 0f },
+            ['8'] = new[] { 0f, 0f, 1f, 0f,   1f, 0f, 1f, 1f,   1f, 1f, 0f, 1f,   0f, 1f, 0f, 0f,   0f, 0.5f, 1f, 0.5f },
+            ['9'] = new[] { 1f, 0.5f, 0f, 0.5f,   0f, 0.5f, 0f, 1f,   0f, 1f, 1f, 1f,   1f, 1f, 1f, 0f,   1f, 0f, 0f, 0f },
         };
         // listener: bieżący słuchacz (w trakcie odtwarzania przesuwany klawiszami), a nie ten zapisany w scenie;
         // highlighted: źródło zaznaczone na liście w trybie edycji (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy;
@@ -51,20 +62,25 @@ namespace SoundScenesOpenAL_GUI
             var screenRight = ModelVector3.Normalize(ModelVector3.Cross(camForward, ModelVector3.UnitY));
             var screenUp = ModelVector3.Cross(screenRight, camForward);
 
-            DrawGrid(GridExtent(scene));
+            float gridExtent = GridExtent(scene);
+            DrawGrid(gridExtent);
             DrawAxes(screenRight, screenUp);
+            DrawGridLabels(gridExtent, screenRight, screenUp);
             if (pickMarker.HasValue)
                 DrawPickMarker(pickMarker.Value, distance);
             if (scene == null) return;
 
             if (listener != null)
                 DrawListener(listener);
-            foreach (var src in scene.Sources)
+            for (int i = 0; i < scene.Sources.Count; i++)
             {
+                var src = scene.Sources[i];
                 bool isHighlighted = src == highlighted;
                 DrawPath(src, isHighlighted);
                 bool active = PathInterpolator.TryGetState(src.Path, currentTime, out var p, out _);
                 DrawSourcePoint(p, active, isHighlighted);
+                // Numer jak na liście źródeł w trybie edycji ("1. nazwa") - od 1, nie od 0
+                DrawSourceNumber(i + 1, p, isHighlighted, screenRight, screenUp);
             }
         }
 
@@ -185,6 +201,31 @@ namespace SoundScenesOpenAL_GUI
             GL.DepthMask(true);
         }
 
+        // Opisy siatki: liczby mniejsze od liter osi (1 m zamiast 1,5 m), żeby ich nie zasłaniały,
+        // i jaśniejsze od linii siatki co 5 m (0,32), żeby dało się je odczytać na ciemnym tle
+        private const float GridLabelSize = 1f;
+        private const float GridLabelGray = 0.6f;
+
+        // Liczby co 5 m wzdłuż osi X i Z (np. "10" i "-10"). Napis stoi pod osią (przesunięty w dół ekranu o swoją
+        // wysokość i trochę odstępu), bo nad końcem osi jest już jej litera - inaczej "15" nachodziłoby na "X"
+        private void DrawGridLabels(float extent, ModelVector3 screenRight, ModelVector3 screenUp)
+        {
+            float major = GridStep * GridMajorEvery;
+            int count = (int)MathF.Round(extent / major);
+            var below = -screenUp * (GridLabelSize * 1.3f);
+
+            for (int i = -count; i <= count; i++)
+            {
+                if (i == 0) continue;   // zero w środku zasłoniłby słuchacza
+                float c = i * major;
+                string text = ((int)c).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                DrawText(text, new ModelVector3(c, 0f, 0f) + below, GridLabelGray, GridLabelGray, GridLabelGray,
+                         screenRight, screenUp, GridLabelSize);
+                DrawText(text, new ModelVector3(0f, 0f, c) + below, GridLabelGray, GridLabelGray, GridLabelGray,
+                         screenRight, screenUp, GridLabelSize);
+            }
+        }
+
         // Osie OpenAL: X - prawo (czerwona), Y - góra (zielona), Z - tył (niebieska); przód słuchacza to -Z
         private void DrawAxes(ModelVector3 screenRight, ModelVector3 screenUp)
         {
@@ -211,13 +252,13 @@ namespace SoundScenesOpenAL_GUI
             DrawText("-" + name, negativeEnd, r * NegativeAxisDim, g * NegativeAxisDim, b * NegativeAxisDim, screenRight, screenUp);
         }
 
-        // Tekst z odcinków; lewy dolny róg pierwszej litery w punkcie anchor
+        // Tekst z odcinków; lewy dolny róg pierwszej litery w punkcie anchor; size = wysokość litery w metrach
         private void DrawText(string text, ModelVector3 anchor, float r, float g, float b,
-                              ModelVector3 screenRight, ModelVector3 screenUp)
+                              ModelVector3 screenRight, ModelVector3 screenUp, float size = AxisLetterSize)
         {
             // Litera węższa niż wysoka (proporcje zwykłej czcionki), z odstępem między literami
-            float letterWidth = AxisLetterSize * 0.6f;
-            float advance = AxisLetterSize * 0.9f;
+            float letterWidth = size * 0.6f;
+            float advance = size * 0.9f;
 
             GL.Color3(r, g, b);
             GL.Begin(PrimitiveType.Lines);
@@ -230,7 +271,7 @@ namespace SoundScenesOpenAL_GUI
                     {
                         var p = anchor
                               + screenRight * (offset + segments[i] * letterWidth)
-                              + screenUp * (segments[i + 1] * AxisLetterSize);
+                              + screenUp * (segments[i + 1] * size);
                         GL.Vertex3(p.X, p.Y, p.Z);
                     }
                 }
@@ -277,6 +318,20 @@ namespace SoundScenesOpenAL_GUI
             else GL.Color3(0.5f, 0.5f, 0.5f);
             GL.Vertex3(p.X, p.Y, p.Z);
             GL.End();
+        }
+
+        // Numer źródła: tej samej wysokości co opisy siatki (1 m), biały, a dla zaznaczonego źródła w kolorze zaznaczenia.
+        // Stoi na prawo i w górę od punktu (o pół wysokości), żeby nie zasłaniał samego punktu.
+        // Rysowany przy bieżącej pozycji źródła, więc w trakcie odtwarzania jedzie razem z nim
+        private void DrawSourceNumber(int number, ModelVector3 p, bool highlighted,
+                                      ModelVector3 screenRight, ModelVector3 screenUp)
+        {
+            var anchor = p + (screenRight + screenUp) * (GridLabelSize * 0.5f);
+            string text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (highlighted)
+                DrawText(text, anchor, HighlightR, HighlightG, HighlightB, screenRight, screenUp, GridLabelSize);
+            else
+                DrawText(text, anchor, 1f, 1f, 1f, screenRight, screenUp, GridLabelSize);
         }
 
         // Promień znacznika jako ułamek odległości kamery: przy domyślnych 46 m to ok. 0,9 m,

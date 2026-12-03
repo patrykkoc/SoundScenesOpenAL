@@ -206,8 +206,9 @@ namespace SoundScenesOpenAL_GUI
             listSources.Items.Clear();
             if (_scene != null)
             {
-                foreach (var source in _scene.Sources)
-                    listSources.Items.Add(source.Name);
+                // Numer przed nazwą = numer rysowany przy punkcie źródła na planszy (GlSceneRenderer.DrawSourceNumber)
+                for (int i = 0; i < _scene.Sources.Count; i++)
+                    listSources.Items.Add($"{i + 1}. {_scene.Sources[i].Name}");
                 if (select != null)
                     listSources.SelectedIndex = _scene.Sources.IndexOf(select);
             }
