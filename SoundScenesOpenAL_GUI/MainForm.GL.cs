@@ -213,6 +213,8 @@ namespace SoundScenesOpenAL_GUI
             }
             listSources.EndUpdate();
             updateSourceButtons();
+            // Wołane przy każdej zmianie sceny, więc tytuł okna zawsze pokazuje bieżącą scenę
+            updateTitle();
         }
 
         private SoundScenesOpenAL_Library.Models.Source? selectedSource()

@@ -254,6 +254,24 @@ namespace SoundScenesOpenAL_GUI
             {
                 MessageBox.Show($"Nie udało się zapisać sceny:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            // Także po błędzie: "Zapisz jako" zmienia nazwę nowej sceny jeszcze przed zapisem
+            updateTitle();
+        }
+
+        // Nazwa programu bez sceny - tytuł okna z Designera
+        private const string AppTitle = "SoundScenesGUI";
+
+        // Tytuł okna: nazwa sceny i plik, z którego pochodzi, np. "07_przejscie (07_przejscie.json) – SoundScenesGUI".
+        // Scena bez pliku (nowa albo z CSV) ma dopisek "niezapisana". Tytuł widać na pasku zadań, czyta go też czytnik ekranu
+        private void updateTitle()
+        {
+            if (_scene == null)
+            {
+                Text = AppTitle;
+                return;
+            }
+            string file = _scenePath != null ? Path.GetFileName(_scenePath) : "niezapisana";
+            Text = $"{_scene.Name} ({file}) – {AppTitle}";
         }
 
         // Sterowanie słuchaczem z klawiatury, te same klawisze co w konsoli.
