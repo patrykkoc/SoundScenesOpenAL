@@ -51,6 +51,7 @@ namespace SoundScenesOpenAL_GUI
             var screenRight = ModelVector3.Normalize(ModelVector3.Cross(camForward, ModelVector3.UnitY));
             var screenUp = ModelVector3.Cross(screenRight, camForward);
 
+            DrawGrid(GridExtent(scene));
             DrawAxes(screenRight, screenUp);
             if (pickMarker.HasValue)
                 DrawPickMarker(pickMarker.Value, distance);
@@ -134,6 +135,54 @@ namespace SoundScenesOpenAL_GUI
             var hit = origin + direction * t;
             point = new ModelVector3(hit.X, 0f, hit.Z);
             return true;
+        }
+
+        // Siatka na podłodze: linia co GridStep, co GridMajorEvery-ta linia jaśniejsza (co 5 m)
+        private const float GridStep = 1f;
+        private const int GridMajorEvery = 5;
+
+        // Jasność linii siatki (szarość 0..1) - tło ma ok. 0,08 (GL.ClearColor w MainForm.GL),
+        // więc siatka jest subtelna i nie zasłania pomarańczowych ścieżek
+        private const float GridMinorGray = 0.18f;
+        private const float GridMajorGray = 0.32f;
+
+        // Zasięg siatki w metrach (od -R do +R w X i Z): długość osi albo najdalszy punkt ścieżek sceny,
+        // co większe, zaokrąglone w górę do pełnych 5 m - siatka zawsze obejmuje całą scenę
+        private static float GridExtent(Scene? scene)
+        {
+            float farthest = AxisLength;
+            if (scene != null)
+            {
+                foreach (var src in scene.Sources)
+                {
+                    if (src.Path == null) continue;
+                    foreach (var mp in src.Path)
+                        farthest = Math.Max(farthest, Math.Max(Math.Abs(mp.Position.X), Math.Abs(mp.Position.Z)));
+                }
+            }
+            float major = GridStep * GridMajorEvery;
+            return MathF.Ceiling(farthest / major) * major;
+        }
+
+        // Siatka leży na Y = 0, tam gdzie osie i ścieżki. Rysowana jako pierwsza bez zapisu głębi (DepthMask false),
+        // więc wszystko rysowane później wychodzi na wierzch i linie nie migają w miejscach przecięć
+        private void DrawGrid(float extent)
+        {
+            int lines = (int)MathF.Round(extent / GridStep);
+
+            GL.DepthMask(false);
+            GL.Begin(PrimitiveType.Lines);
+            for (int i = -lines; i <= lines; i++)
+            {
+                float gray = i % GridMajorEvery == 0 ? GridMajorGray : GridMinorGray;
+                GL.Color3(gray, gray, gray);
+                float c = i * GridStep;
+                // linia równoległa do Z (stałe X) i linia równoległa do X (stałe Z)
+                GL.Vertex3(c, 0f, -extent); GL.Vertex3(c, 0f, extent);
+                GL.Vertex3(-extent, 0f, c); GL.Vertex3(extent, 0f, c);
+            }
+            GL.End();
+            GL.DepthMask(true);
         }
 
         // Osie OpenAL: X - prawo (czerwona), Y - góra (zielona), Z - tył (niebieska); przód słuchacza to -Z
