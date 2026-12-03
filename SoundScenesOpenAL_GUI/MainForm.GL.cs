@@ -187,6 +187,7 @@ namespace SoundScenesOpenAL_GUI
                 _scene.Validate();
                 statusLabel.Text = $"Dodano źródło \"{source.Name}\". Zapisz scenę: Ctrl+S.";
                 refreshSourceList(source);
+                markSceneChanged();
             }
             catch (Exception ex)
             {
@@ -272,6 +273,7 @@ namespace SoundScenesOpenAL_GUI
                 _scene.Validate();
                 statusLabel.Text = $"Zmieniono źródło \"{edited.Name}\". Zapisz scenę: Ctrl+S.";
                 refreshSourceList(edited);
+                markSceneChanged();
             }
             catch (Exception ex)
             {
@@ -295,6 +297,7 @@ namespace SoundScenesOpenAL_GUI
             _scene.RemoveSource(source);
             var next = _scene.Sources.Count > 0 ? _scene.Sources[Math.Min(index, _scene.Sources.Count - 1)] : null;
             refreshSourceList(next);
+            markSceneChanged();
             statusLabel.Text = $"Usunięto źródło \"{source.Name}\". Zapisz scenę: Ctrl+S.";
         }
     }

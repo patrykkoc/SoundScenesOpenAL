@@ -14,6 +14,10 @@ namespace SoundScenesOpenAL_GUI
         // Plik, z którego wczytano scenę - tu zapisuje "Zapisz"; null = nowa scena, jeszcze bez pliku
         private string? _scenePath;
 
+        // Czy scena ma zmiany z edytora (dodanie/edycja/usunięcie źródła), których nie zapisano do pliku.
+        // Ustawiane na false przy wczytaniu, nowej scenie i udanym zapisie; widoczne w tytule okna jako "nie zapisano"
+        private bool _hasUnsavedChanges;
+
         // Katalog scen w folderze programu - początkowy katalog okien wczytywania i zapisu
         private static readonly string ScenesDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny");
 
@@ -77,6 +81,7 @@ namespace SoundScenesOpenAL_GUI
                 {
                     _scene = Scene.LoadFromJson(openFileDialog.FileName);
                     _scenePath = openFileDialog.FileName;
+                    _hasUnsavedChanges = false;
                 }
                 catch (Exception ex)
                 {
@@ -110,6 +115,7 @@ namespace SoundScenesOpenAL_GUI
             {
                 _scene = SceneCsvReader.Load(openFileDialog.FileName);
                 _scenePath = null;
+                _hasUnsavedChanges = false;
                 statusLabel.Text = $"Wczytano z CSV: {_scene.Sources.Count} źródeł, {_scene.Duration:0.#} s. Zapisz jako JSON: Ctrl+S.";
             }
             catch (Exception ex)
@@ -203,6 +209,7 @@ namespace SoundScenesOpenAL_GUI
         {
             _scene = new Scene { Name = "Nowa scena" };
             _scenePath = null;
+            _hasUnsavedChanges = false;
             setPlaybackButtons(isPlaying: false);
             refreshSourceList();
         }
@@ -249,6 +256,7 @@ namespace SoundScenesOpenAL_GUI
                 _scene.Validate();
                 _scene.SaveToJson(path);
                 _scenePath = path;
+                _hasUnsavedChanges = false;
             }
             catch (Exception ex)
             {
@@ -262,7 +270,8 @@ namespace SoundScenesOpenAL_GUI
         private const string AppTitle = "SoundScenesGUI";
 
         // Tytuł okna: nazwa sceny i plik, z którego pochodzi, np. "07_przejscie (07_przejscie.json) – SoundScenesGUI".
-        // Scena bez pliku (nowa albo z CSV) ma dopisek "niezapisana". Tytuł widać na pasku zadań, czyta go też czytnik ekranu
+        // Scena bez pliku (nowa albo z CSV) ma dopisek "bez pliku"; po zmianach z edytora dochodzi "nie zapisano",
+        // które znika po udanym zapisie. Tytuł widać na pasku zadań, czyta go też czytnik ekranu
         private void updateTitle()
         {
             if (_scene == null)
@@ -270,8 +279,16 @@ namespace SoundScenesOpenAL_GUI
                 Text = AppTitle;
                 return;
             }
-            string file = _scenePath != null ? Path.GetFileName(_scenePath) : "niezapisana";
-            Text = $"{_scene.Name} ({file}) – {AppTitle}";
+            string file = _scenePath != null ? Path.GetFileName(_scenePath) : "bez pliku";
+            string unsaved = _hasUnsavedChanges ? " – nie zapisano" : "";
+            Text = $"{_scene.Name} ({file}){unsaved} – {AppTitle}";
+        }
+
+        // Zmiana sceny w edytorze (dodanie, edycja, usunięcie źródła): oznaczenie "nie zapisano" w tytule
+        private void markSceneChanged()
+        {
+            _hasUnsavedChanges = true;
+            updateTitle();
         }
 
         // Sterowanie słuchaczem z klawiatury, te same klawisze co w konsoli.
@@ -331,6 +348,7 @@ namespace SoundScenesOpenAL_GUI
                 {
                     _scene = Scene.LoadFromJson(defaultScenePath);
                     _scenePath = defaultScenePath;
+                    _hasUnsavedChanges = false;
                     setPlaybackButtons(isPlaying: false);
                     refreshSourceList();
                 }
