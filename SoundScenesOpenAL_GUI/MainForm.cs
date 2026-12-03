@@ -19,7 +19,28 @@ namespace SoundScenesOpenAL_GUI
         private bool _hasUnsavedChanges;
 
         // Katalog scen w folderze programu - początkowy katalog okien wczytywania i zapisu
-        private static readonly string ScenesDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny");
+        private static readonly string ScenesDirectory = FindScenesDirectory();
+
+        // Plik solucji, po którym poznajemy folder projektu
+        private const string SolutionFileName = "SoundScenesOpenAL.sln";
+
+        // Gdzie wczytywać i zapisywać sceny.
+        // Przy pracy nad kodem program działa z bin\..., a każdy build kopiuje tam sceny z folderu projektu
+        // (CopyToOutputDirectory=Always) i nadpisuje zapis z GUI. Dlatego, jeśli nad folderem programu jest folder
+        // projektu (z plikiem .sln), używamy jego Resources\Sceny - zapis trafia do oryginału i przetrwa build.
+        // Bez folderu projektu (gotowy program) zostaje Resources\Sceny obok exe - tam nikt niczego nie nadpisuje.
+        // Ścieżki WAV w scenach nadal liczone są od folderu exe (katalog roboczy, Program.cs), gdzie są kopie WAV.
+        private static string FindScenesDirectory()
+        {
+            string exeScenes = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny");
+            for (var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                string projectScenes = Path.Combine(dir.FullName, "Resources", "Sceny");
+                if (File.Exists(Path.Combine(dir.FullName, SolutionFileName)) && Directory.Exists(projectScenes))
+                    return projectScenes;
+            }
+            return exeScenes;
+        }
 
         // Czy scena gra - tylko wtedy klawisze sterują słuchaczem (ustawiane w setPlaybackButtons)
         private bool _isPlaying;
@@ -340,7 +361,7 @@ namespace SoundScenesOpenAL_GUI
 
         private void openDefaultScene()
         {
-            string defaultScenePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Sceny", "scene_test.json");
+            string defaultScenePath = Path.Combine(ScenesDirectory, "scene_test.json");
             if (File.Exists(defaultScenePath))
             {
                 // Uszkodzona scena domyślna: komunikat i program działa dalej bez sceny (można wczytać inną)

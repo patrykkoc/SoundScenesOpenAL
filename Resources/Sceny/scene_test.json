@@ -1,7 +1,7 @@
 {
   "Sources": [
     {
-      "Name": "Samochód z przodu, z prawej na lewą",
+      "Name": "Samoch\u00F3d z przodu, z prawej na lew\u0105",
       "SoundFilePath": "Resources/dzwiekiMono/sound2.wav",
       "Path": [
         {
@@ -23,10 +23,11 @@
       ],
       "Gain": 1,
       "Pitch": 1,
+      "ReferenceDistance": 1,
       "Loop": true
     },
     {
-      "Name": "Samochód z tyłu, z lewej na prawą",
+      "Name": "Samoch\u00F3d z ty\u0142u, z lewej na praw\u0105",
       "SoundFilePath": "Resources/dzwiekiMono/samochod-ruszajacy-str.lewa.wav",
       "Path": [
         {
@@ -48,10 +49,11 @@
       ],
       "Gain": 1,
       "Pitch": 1,
+      "ReferenceDistance": 1,
       "Loop": true
     },
     {
-      "Name": "Zapowiedź pociągu z przodu",
+      "Name": "Zapowied\u017A poci\u0105gu z przodu",
       "SoundFilePath": "Resources/dzwiekiMono/pociagzapowiedz-Siedlce.wav",
       "Path": [
         {
@@ -73,6 +75,7 @@
       ],
       "Gain": 1,
       "Pitch": 1,
+      "ReferenceDistance": 1,
       "Loop": false
     }
   ],
