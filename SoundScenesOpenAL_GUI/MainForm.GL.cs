@@ -20,6 +20,9 @@ namespace SoundScenesOpenAL_GUI
         private MouseButtons _dragButton;
         private Point _lastMouse;
 
+        // Kliknięty punkt podłogi, rysowany jako znacznik tylko na czas otwartego okienka "Dodaj źródło" (null = brak)
+        private System.Numerics.Vector3? _pickMarker;
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -51,7 +54,7 @@ namespace SoundScenesOpenAL_GUI
                 // Źródło wybrane na liście wyróżnione na planszy - tylko w trybie edycji, gdy lista jest widoczna
                 var highlighted = isEditMode() ? selectedSource() : null;
                 _renderer.Render(_scene, currentListener(), t, _gl.ClientSize.Width, _gl.ClientSize.Height,
-                                _camYaw, _camPitch, _camDistance, highlighted);
+                                _camYaw, _camPitch, _camDistance, highlighted, _pickMarker);
                 _gl.SwapBuffers();
 
                // GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
@@ -159,8 +162,20 @@ namespace SoundScenesOpenAL_GUI
                 return;
             }
 
+            // Znacznik widoczny, dopóki okienko jest otwarte (timer odświeża planszę także w trakcie ShowDialog);
+            // po OK źródło rysuje się już normalnie, po Anuluj nic nie zostaje
             using var form = new AddSourceForm(point.X, point.Z);
-            if (form.ShowDialog(this) != DialogResult.OK || form.CreatedSource == null)
+            DialogResult result;
+            _pickMarker = point;
+            try
+            {
+                result = form.ShowDialog(this);
+            }
+            finally
+            {
+                _pickMarker = null;
+            }
+            if (result != DialogResult.OK || form.CreatedSource == null)
                 return;
 
             // Ta sama kontrola co przy wczytywaniu i zapisie; błędne źródło nie zostaje w scenie

@@ -31,9 +31,11 @@ namespace SoundScenesOpenAL_GUI
             ['-'] = new[] { 0f, 0.5f, 0.7f, 0.5f },
         };
         // listener: bieżący słuchacz (w trakcie odtwarzania przesuwany klawiszami), a nie ten zapisany w scenie;
-        // highlighted: źródło zaznaczone na liście w trybie edycji (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy
+        // highlighted: źródło zaznaczone na liście w trybie edycji (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy;
+        // pickMarker: kliknięty punkt podłogi, gdy otwarte jest okienko "Dodaj źródło" (null = brak znacznika)
         public void Render(Scene? scene, Listener? listener, float currentTime, int width, int height,
-                           float yawDeg, float pitchDeg, float distance, Source? highlighted = null)
+                           float yawDeg, float pitchDeg, float distance, Source? highlighted = null,
+                           ModelVector3? pickMarker = null)
         {
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
             ComputeCamera(listener, width, height, yawDeg, pitchDeg, distance,
@@ -50,6 +52,8 @@ namespace SoundScenesOpenAL_GUI
             var screenUp = ModelVector3.Cross(screenRight, camForward);
 
             DrawAxes(screenRight, screenUp);
+            if (pickMarker.HasValue)
+                DrawPickMarker(pickMarker.Value, distance);
             if (scene == null) return;
 
             if (listener != null)
@@ -223,6 +227,38 @@ namespace SoundScenesOpenAL_GUI
             else if (active) GL.Color3(1f, 0.5f, 0.2f);
             else GL.Color3(0.5f, 0.5f, 0.5f);
             GL.Vertex3(p.X, p.Y, p.Z);
+            GL.End();
+        }
+
+        // Promień znacznika jako ułamek odległości kamery: przy domyślnych 46 m to ok. 0,9 m,
+        // a po przybliżeniu/oddaleniu kółkiem myszy znacznik ma na ekranie podobną wielkość
+        private const float PickMarkerRadiusFraction = 0.02f;
+
+        // Liczba odcinków, z których składa się okrąg - przy tej wielkości na ekranie wygląda gładko
+        private const int PickMarkerSegments = 32;
+
+        // Tymczasowy znacznik klikniętego miejsca: magenta okrąg na podłodze z krzyżykiem w środku.
+        // Magenta odróżnia się od pomarańczowych ścieżek, żółtego słuchacza, błękitnego zaznaczenia i kolorów osi
+        private void DrawPickMarker(ModelVector3 p, float cameraDistance)
+        {
+            float radius = cameraDistance * PickMarkerRadiusFraction;
+            GL.Color3(1f, 0.3f, 1f);
+
+            GL.Begin(PrimitiveType.LineLoop);
+            for (int i = 0; i < PickMarkerSegments; i++)
+            {
+                float angle = MathF.Tau * i / PickMarkerSegments;
+                GL.Vertex3(p.X + radius * MathF.Cos(angle), p.Y, p.Z + radius * MathF.Sin(angle));
+            }
+            GL.End();
+
+            // Krzyżyk wzdłuż osi X i Z, połowa promienia w każdą stronę
+            float half = radius / 2f;
+            GL.Begin(PrimitiveType.Lines);
+            GL.Vertex3(p.X - half, p.Y, p.Z);
+            GL.Vertex3(p.X + half, p.Y, p.Z);
+            GL.Vertex3(p.X, p.Y, p.Z - half);
+            GL.Vertex3(p.X, p.Y, p.Z + half);
             GL.End();
         }
     }
