@@ -43,6 +43,7 @@
             nowaScenaToolStripMenuItem = new ToolStripMenuItem();
             zapiszToolStripMenuItem = new ToolStripMenuItem();
             zapiszJakoToolStripMenuItem = new ToolStripMenuItem();
+            eksportujWavToolStripMenuItem = new ToolStripMenuItem();
             edycjaToolStripMenuItem = new ToolStripMenuItem();
             trybEdycjiToolStripMenuItem = new ToolStripMenuItem();
             dodajZrodloToolStripMenuItem = new ToolStripMenuItem();
@@ -85,7 +86,7 @@
             // 
             // plikToolStripMenuItem1
             // 
-            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, zamknijToolStripMenuItem1 });
+            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, eksportujWavToolStripMenuItem, zamknijToolStripMenuItem1 });
             plikToolStripMenuItem1.Name = "plikToolStripMenuItem1";
             plikToolStripMenuItem1.Size = new Size(38, 20);
             plikToolStripMenuItem1.Text = "Plik";
@@ -174,6 +175,14 @@
             zapiszJakoToolStripMenuItem.Size = new Size(180, 22);
             zapiszJakoToolStripMenuItem.Text = "Zapisz jako...";
             zapiszJakoToolStripMenuItem.Click += zapiszJakoToolStripMenuItem_Click;
+            //
+            // eksportujWavToolStripMenuItem
+            //
+            eksportujWavToolStripMenuItem.Name = "eksportujWavToolStripMenuItem";
+            eksportujWavToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.E;
+            eksportujWavToolStripMenuItem.Size = new Size(240, 22);
+            eksportujWavToolStripMenuItem.Text = "Eksportuj do WAV...";
+            eksportujWavToolStripMenuItem.Click += eksportujWavToolStripMenuItem_Click;
             //
             // edycjaToolStripMenuItem
             //
@@ -429,6 +438,7 @@
         private ToolStripMenuItem nowaScenaToolStripMenuItem;
         private ToolStripMenuItem zapiszToolStripMenuItem;
         private ToolStripMenuItem zapiszJakoToolStripMenuItem;
+        private ToolStripMenuItem eksportujWavToolStripMenuItem;
         private ToolStripMenuItem edycjaToolStripMenuItem;
         private ToolStripMenuItem trybEdycjiToolStripMenuItem;
         private ToolStripMenuItem dodajZrodloToolStripMenuItem;

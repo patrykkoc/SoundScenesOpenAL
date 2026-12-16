@@ -67,6 +67,7 @@ namespace SoundScenesOpenAL_GUI
             zatrzymajSceneToolStripMenuItem.Enabled = false;
             toolStripButtonPause.Enabled = false;
             pauzaToolStripMenuItem.Enabled = false;
+            eksportujWavToolStripMenuItem.Enabled = false;
             openDefaultScene();
 
             FormClosing += MainForm_FormClosing;
@@ -78,6 +79,17 @@ namespace SoundScenesOpenAL_GUI
         {
             _scenePlayer?.Stop();
             _playTask?.Wait(CloseWaitLimit);
+
+            // Eksport do WAV: przerwij i poczekaj, aż zwolni OpenAL i usunie niedokończony plik.
+            // Wait na przerwanym lub zakończonym błędem zadaniu rzuca wyjątek - tu już nieistotny
+            _exportCts?.Cancel();
+            try
+            {
+                _exportTask?.Wait(CloseWaitLimit);
+            }
+            catch (AggregateException)
+            {
+            }
         }
 
         private void zamknijToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -256,6 +268,8 @@ namespace SoundScenesOpenAL_GUI
             nowaScenaToolStripMenuItem.Enabled = !isPlaying;
             zapiszToolStripMenuItem.Enabled = !isPlaying;
             zapiszJakoToolStripMenuItem.Enabled = !isPlaying;
+            // Eksport i odtwarzanie używają tego samego OpenAL - naraz tylko jedno
+            eksportujWavToolStripMenuItem.Enabled = !isPlaying;
             // Dodanie źródła zmienia listę źródeł, którą czyta wątek odtwarzania
             dodajZrodloToolStripMenuItem.Enabled = !isPlaying;
 
@@ -325,6 +339,119 @@ namespace SoundScenesOpenAL_GUI
             updateTitle();
         }
 
+        // Eksport do WAV w tle; _exportCts != null, dopóki trwa (Esc albo zamknięcie okna przerywa)
+        private CancellationTokenSource? _exportCts;
+        private Task? _exportTask;
+
+        // Scena zapisana do pliku WAV (SceneWavExporter: 44 100 Hz, 16 bitów, stereo, HRTF, słuchacz w miejscu ze sceny).
+        // Nic nie gra przez głośniki. W trakcie eksportu menu, pasek i lista źródeł są wyłączone - scena nie może się zmienić.
+        private async void eksportujWavToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (_scene == null || _isPlaying || _exportCts != null)
+                return;
+
+            // Błędy sceny (np. brak pliku WAV źródła) zgłaszane przed wyborem pliku
+            try
+            {
+                _scene.Validate();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Nie można wyeksportować sceny:\n{ex.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            using var saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "Plik dźwiękowy WAV (*.wav)|*.wav";
+            saveFileDialog.Title = "Eksportuj scenę do WAV";
+            saveFileDialog.InitialDirectory = ScenesDirectory;
+            // Podpowiedź: nazwa pliku sceny albo (scena bez pliku) nazwa sceny, z rozszerzeniem .wav
+            string baseName = _scenePath != null ? Path.GetFileNameWithoutExtension(_scenePath) : _scene.Name;
+            saveFileDialog.FileName = baseName + ".wav";
+
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            string path = saveFileDialog.FileName;
+            var scene = _scene;
+            var cts = new CancellationTokenSource();
+            _exportCts = cts;
+            setExportView(exporting: true);
+
+            // Eksporter zgłasza postęp po każdym bloku 10 ms - do paska stanu tylko zmiana pełnego procentu
+            int lastPercent = -1;
+            var progress = new ActionProgress(fraction =>
+            {
+                int percent = (int)(fraction * 100);
+                if (percent == lastPercent)
+                    return;
+                lastPercent = percent;
+                BeginInvoke(() => statusLabel.Text = $"Eksport do WAV: {percent}% (Esc przerywa)");
+            });
+
+            HrtfStatus? hrtfStatus = null;
+            Exception? error = null;
+            var task = Task.Run(() => SceneWavExporter.Export(scene, path, progress, cts.Token));
+            _exportTask = task;
+            try
+            {
+                hrtfStatus = await task;
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+            finally
+            {
+                _exportCts = null;
+                cts.Dispose();
+            }
+
+            // Okno zamknięte w trakcie eksportu - nie ma już czego pokazywać
+            if (IsDisposed)
+                return;
+
+            setExportView(exporting: false);
+
+            if (error is OperationCanceledException)
+            {
+                statusLabel.Text = "Przerwano eksport do WAV, plik nie został zapisany.";
+            }
+            else if (error != null)
+            {
+                statusLabel.Text = "";
+                MessageBox.Show($"Nie udało się wyeksportować sceny:\n{error.Message}", "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            else
+            {
+                statusLabel.Text = $"Zapisano {Path.GetFileName(path)}.";
+                // Bez HRTF dźwięk nie jest binauralny - zgłaszamy, bo plik ma być tłem 3D
+                bool hrtfOn = hrtfStatus is HrtfStatus.Enabled or HrtfStatus.Required or HrtfStatus.HeadphonesDetected;
+                string hrtfNote = hrtfOn ? "" : $"\n\nUwaga: HRTF nie jest włączony (stan: {hrtfStatus?.ToString() ?? "brak obsługi"}), dźwięk nie jest binauralny.";
+                MessageBox.Show($"Zapisano scenę do pliku:\n{path}\n\n44 100 Hz, 16 bitów, stereo.{hrtfNote}", "Eksport do WAV", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        // W trakcie eksportu: menu, pasek narzędzi i lista źródeł wyłączone (klawisze blokuje ProcessCmdKey),
+        // kursor oczekiwania; po końcu fokus wraca na listę źródeł
+        private void setExportView(bool exporting)
+        {
+            menuStrip1.Enabled = !exporting;
+            toolStrip1.Enabled = !exporting;
+            panelSources.Enabled = !exporting;
+            UseWaitCursor = exporting;
+            if (exporting)
+                statusLabel.Text = "Eksport do WAV: 0% (Esc przerywa)";
+            else
+                focusSourceList();
+        }
+
+        // IProgress wołające akcję od razu w wątku eksportu (Progress<T> wysyłałby każde z tysięcy zgłoszeń do wątku GUI)
+        private sealed class ActionProgress(Action<double> report) : IProgress<double>
+        {
+            public void Report(double value) => report(value);
+        }
+
         // Nazwa programu bez sceny - tytuł okna z Designera
         private const string AppTitle = "SoundScenesGUI";
 
@@ -355,6 +482,20 @@ namespace SoundScenesOpenAL_GUI
         // kontrolkami) i nie docierają do KeyDown formularza. Tutaj formularz dostaje je przed kontrolkami.
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            // W trakcie eksportu do WAV scena nie może się zmienić: Esc przerywa eksport, pozostałe skróty
+            // są blokowane (oprócz Alt+F4 - okno zawsze da się zamknąć)
+            if (_exportCts != null)
+            {
+                if (keyData == Keys.Escape)
+                {
+                    _exportCts.Cancel();
+                    return true;
+                }
+                if (keyData == (Keys.Alt | Keys.F4))
+                    return base.ProcessCmdKey(ref msg, keyData);
+                return true;
+            }
+
             // Poza odtwarzaniem i przy otwartym menu klawisze działają normalnie (np. strzałki i Esc w menu)
             if (!_isPlaying || _scenePlayer == null || isMenuOpen())
                 return base.ProcessCmdKey(ref msg, keyData);

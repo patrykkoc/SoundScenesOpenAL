@@ -78,8 +78,11 @@ namespace SoundScenesOpenAL_GUI
             _gl.MouseDown += (s, e) =>
             {
                 // Tryb edycji (poza odtwarzaniem): lewy klik wybiera punkt na planszy zamiast obracać kamerę
+                // (nie w trakcie eksportu do WAV - scena nie może się wtedy zmienić)
                 if (e.Button == MouseButtons.Left && isEditMode() && !_isPlaying)
                 {
+                    if (_exportCts != null)
+                        return;
                     pickFloorPoint(e.Location);
                     return;
                 }
