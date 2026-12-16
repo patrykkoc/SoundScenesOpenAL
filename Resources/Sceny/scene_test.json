@@ -77,24 +77,6 @@
       "Pitch": 1,
       "ReferenceDistance": 1,
       "Loop": false
-    },
-    {
-      "Name": "Drone",
-      "SoundFilePath": "Resources/dzwiekiMono/Drone.wav",
-      "Path": [
-        {
-          "Position": {
-            "X": 5,
-            "Y": 0,
-            "Z": 1
-          },
-          "Time": 0
-        }
-      ],
-      "Gain": 1,
-      "Pitch": 1,
-      "ReferenceDistance": 1,
-      "Loop": false
     }
   ],
   "Listener": {

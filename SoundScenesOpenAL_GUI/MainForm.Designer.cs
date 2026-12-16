@@ -33,6 +33,9 @@
             plikToolStripMenuItem1 = new ToolStripMenuItem();
             uruchomSceneToolStripMenuItem = new ToolStripMenuItem();
             zatrzymajSceneToolStripMenuItem = new ToolStripMenuItem();
+            odtwarzanieToolStripMenuItem = new ToolStripMenuItem();
+            pauzaToolStripMenuItem = new ToolStripMenuItem();
+            toolStripButtonPause = new ToolStripButton();
             otwórzToolStripMenuItem1 = new ToolStripMenuItem();
             jSONToolStripMenuItem = new ToolStripMenuItem();
             cSVToolStripMenuItem = new ToolStripMenuItem();
@@ -73,7 +76,7 @@
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem, odtwarzanieToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(800, 24);
@@ -82,7 +85,7 @@
             // 
             // plikToolStripMenuItem1
             // 
-            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, uruchomSceneToolStripMenuItem, zatrzymajSceneToolStripMenuItem, zamknijToolStripMenuItem1 });
+            plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, zamknijToolStripMenuItem1 });
             plikToolStripMenuItem1.Name = "plikToolStripMenuItem1";
             plikToolStripMenuItem1.Size = new Size(38, 20);
             plikToolStripMenuItem1.Text = "Plik";
@@ -95,10 +98,26 @@
             uruchomSceneToolStripMenuItem.Text = "Uruchom";
             uruchomSceneToolStripMenuItem.Click += uruchomSceneToolStripMenuItem_Click;
             //
+            // odtwarzanieToolStripMenuItem
+            //
+            odtwarzanieToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { uruchomSceneToolStripMenuItem, pauzaToolStripMenuItem, zatrzymajSceneToolStripMenuItem });
+            odtwarzanieToolStripMenuItem.Name = "odtwarzanieToolStripMenuItem";
+            odtwarzanieToolStripMenuItem.Size = new Size(84, 20);
+            odtwarzanieToolStripMenuItem.Text = "Odtwarzanie";
+            //
+            // pauzaToolStripMenuItem
+            // Spacja (w trakcie odtwarzania) obsługiwana w ProcessCmdKey - pozycja menu nie może mieć jej jako skrótu
+            //
+            pauzaToolStripMenuItem.Name = "pauzaToolStripMenuItem";
+            pauzaToolStripMenuItem.ShortcutKeys = Keys.F6;
+            pauzaToolStripMenuItem.Size = new Size(180, 22);
+            pauzaToolStripMenuItem.Text = "Pauza";
+            pauzaToolStripMenuItem.Click += pauzaToolStripMenuItem_Click;
+            //
             // zatrzymajSceneToolStripMenuItem
             //
             zatrzymajSceneToolStripMenuItem.Name = "zatrzymajSceneToolStripMenuItem";
-            zatrzymajSceneToolStripMenuItem.ShortcutKeys = Keys.Shift | Keys.F5;
+            zatrzymajSceneToolStripMenuItem.ShortcutKeys = Keys.F7;
             zatrzymajSceneToolStripMenuItem.Size = new Size(180, 22);
             zatrzymajSceneToolStripMenuItem.Text = "Zatrzymaj";
             zatrzymajSceneToolStripMenuItem.Click += zatrzymajSceneToolStripMenuItem_Click;
@@ -253,7 +272,7 @@
             //
             // toolStrip1
             // 
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonStop, toolStripSeparatorEdit, toolStripButtonEdit });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonStart, toolStripButtonPause, toolStripButtonStop, toolStripSeparatorEdit, toolStripButtonEdit });
             toolStrip1.Location = new Point(0, 24);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Size = new Size(800, 25);
@@ -269,8 +288,22 @@
             toolStripButtonStart.Name = "toolStripButtonStart";
             toolStripButtonStart.Size = new Size(23, 22);
             toolStripButtonStart.Text = "Start";
+            toolStripButtonStart.ToolTipText = "Start (F5)";
             toolStripButtonStart.Click += toolStripButtonStart_Click;
-            // 
+            //
+            // toolStripButtonPause
+            // Obrazek i tekst podmieniane w pauzie na Play / "Wznów" - setPauseView. Tekst nie jest widoczny,
+            // ale czytnik ekranu podaje go jako nazwę przycisku
+            //
+            toolStripButtonPause.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            toolStripButtonPause.Image = Properties.Resources.Pause;
+            toolStripButtonPause.ImageTransparentColor = Color.Magenta;
+            toolStripButtonPause.Size = new Size(23, 22);
+            toolStripButtonPause.Name = "toolStripButtonPause";
+            toolStripButtonPause.Text = "Pauza";
+            toolStripButtonPause.ToolTipText = "Pauza (F6, spacja)";
+            toolStripButtonPause.Click += pauzaToolStripMenuItem_Click;
+            //
             // toolStripButtonStop
             // 
             toolStripButtonStop.CheckOnClick = true;
@@ -280,7 +313,7 @@
             toolStripButtonStop.Name = "toolStripButtonStop";
             toolStripButtonStop.Size = new Size(23, 22);
             toolStripButtonStop.Text = "Stop";
-            toolStripButtonStop.ToolTipText = "Stop";
+            toolStripButtonStop.ToolTipText = "Stop (F7, Esc)";
             toolStripButtonStop.Click += toolStripButtonStop_Click;
             //
             // toolStripSeparatorEdit
@@ -386,6 +419,9 @@
         private ToolStripMenuItem plikToolStripMenuItem1;
         private ToolStripMenuItem uruchomSceneToolStripMenuItem;
         private ToolStripMenuItem zatrzymajSceneToolStripMenuItem;
+        private ToolStripMenuItem odtwarzanieToolStripMenuItem;
+        private ToolStripMenuItem pauzaToolStripMenuItem;
+        private ToolStripButton toolStripButtonPause;
         private ToolStripMenuItem otwórzToolStripMenuItem1;
         private ToolStripMenuItem jSONToolStripMenuItem;
         private ToolStripMenuItem cSVToolStripMenuItem;

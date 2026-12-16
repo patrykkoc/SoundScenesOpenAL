@@ -25,6 +25,13 @@ namespace SoundScenesOpenAL_Library
         // flaga z GUI
         private volatile bool _stopRequested;
 
+        // Pauza: żądanie z GUI/konsoli, wykonywane w wątku odtwarzania (tam, gdzie są źródła OpenAL)
+        private volatile bool _pauseRequested;
+        private volatile bool _isPaused;
+
+        // true, gdy odtwarzanie faktycznie stoi (zegar sceny zatrzymany, źródła spauzowane)
+        public bool IsPaused => _isPaused;
+
         // Stan HRTF zapisywany w wątku odtwarzania, czytany z innego wątku (konsola/GUI) - stąd lock
         private readonly object _hrtfLock = new();
         private bool _deviceOpened;
@@ -50,6 +57,8 @@ namespace SoundScenesOpenAL_Library
         public void Play(float stepSeconds = 0.05f)
         {
             _currentTime = 0f;
+            _pauseRequested = false;
+            _isPaused = false;
             SetDeviceState(opened: false, status: null);
 
             lock (PlaybackLock)
@@ -64,6 +73,8 @@ namespace SoundScenesOpenAL_Library
                 {
                     // Reset na końcu, a nie na początku - Stop() przed startem nie może zginąć
                     _stopRequested = false;
+                    _pauseRequested = false;
+                    _isPaused = false;
                 }
             }
         }
@@ -93,8 +104,29 @@ namespace SoundScenesOpenAL_Library
                 // Czas sceny z zegara, a nie z sumy Sleep() - Sleep na Windows trwa dłużej niż zadano
                 var clock = Stopwatch.StartNew();
 
+                // Źródła, które grały w chwili pauzy - tylko je wznawiamy. AL.SourcePlay na źródle już
+                // zakończonym (Stopped) zagrałoby je od początku
+                var pausedIds = new List<int>();
+
                 while (!_stopRequested)
                 {
+                    if (_pauseRequested != _isPaused)
+                    {
+                        if (_pauseRequested)
+                            PauseSources(alSources, pausedIds, clock);
+                        else
+                            ResumeSources(pausedIds, clock);
+                    }
+
+                    // W pauzie czas sceny stoi, więc źródeł nie ma po co przestawiać - czekamy na wznowienie albo Stop.
+                    // Słuchacza można przesuwać także w pauzie (GUI rysuje go na bieżąco)
+                    if (_isPaused)
+                    {
+                        ALListenerHelper.Apply(ListenerControl.ToListener());
+                        Thread.Sleep((int)(stepSeconds * 1000));
+                        continue;
+                    }
+
                     float currentTime = (float)clock.Elapsed.TotalSeconds;
                     if (currentTime > sceneDuration)
                     {
@@ -142,10 +174,43 @@ namespace SoundScenesOpenAL_Library
             }
         }
 
+        // Zegar staje razem ze źródłami - po wznowieniu scena idzie dalej od tej samej chwili
+        private void PauseSources(List<ALSource> alSources, List<int> pausedIds, Stopwatch clock)
+        {
+            clock.Stop();
+            pausedIds.Clear();
+            foreach (var alSource in alSources)
+            {
+                var state = (ALSourceState)AL.GetSource(alSource.SourceId, ALGetSourcei.SourceState);
+                if (state == ALSourceState.Playing)
+                    pausedIds.Add(alSource.SourceId);
+            }
+            // Jednym wywołaniem, jak start źródeł - wszystkie stają w tym samym cyklu miksera
+            if (pausedIds.Count > 0)
+                AL.SourcePause(pausedIds.Count, pausedIds.ToArray());
+            _isPaused = true;
+        }
+
+        private void ResumeSources(List<int> pausedIds, Stopwatch clock)
+        {
+            // AL.SourcePlay na źródle w stanie Paused wznawia je od miejsca pauzy
+            if (pausedIds.Count > 0)
+                AL.SourcePlay(pausedIds.Count, pausedIds.ToArray());
+            pausedIds.Clear();
+            clock.Start();
+            _isPaused = false;
+        }
+
         public void Stop()
         {
             _stopRequested = true;
         }
+
+        // Pauza i wznowienie działają tylko w trakcie odtwarzania; wywołane przed Play() lub po końcu nic nie robią
+        // (Play() zeruje żądanie na początku i na końcu)
+        public void Pause() => _pauseRequested = true;
+        public void Resume() => _pauseRequested = false;
+        public void TogglePause() => _pauseRequested = !_pauseRequested;
 
         private void SetDeviceState(bool opened, HrtfStatus? status)
         {

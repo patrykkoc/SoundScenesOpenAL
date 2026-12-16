@@ -45,6 +45,9 @@ namespace SoundScenesOpenAL_GUI
         // Czy scena gra - tylko wtedy klawisze sterują słuchaczem (ustawiane w setPlaybackButtons)
         private bool _isPlaying;
 
+        // Czy scena jest spauzowana (stan przycisków; samą pauzę wykonuje wątek odtwarzania w ciągu ~50 ms)
+        private bool _isPaused;
+
         // Wątek odtwarzania - przy zamykaniu okna czekamy, aż zwolni źródła i urządzenie OpenAL
         private Task _playTask;
 
@@ -62,6 +65,8 @@ namespace SoundScenesOpenAL_GUI
             toolStripButtonStop.Enabled = false;
             uruchomSceneToolStripMenuItem.Enabled = false;
             zatrzymajSceneToolStripMenuItem.Enabled = false;
+            toolStripButtonPause.Enabled = false;
+            pauzaToolStripMenuItem.Enabled = false;
             openDefaultScene();
 
             FormClosing += MainForm_FormClosing;
@@ -206,6 +211,32 @@ namespace SoundScenesOpenAL_GUI
             setPlaybackButtons(isPlaying: false);
         }
 
+        // Pauza i wznowienie jednym przyciskiem / pozycją menu (F6, spacja w trakcie odtwarzania)
+        private void pauzaToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (!_isPlaying || _scenePlayer == null)
+                return;
+
+            bool pause = !_isPaused;
+            if (pause)
+                _scenePlayer.Pause();
+            else
+                _scenePlayer.Resume();
+            setPauseView(pause);
+        }
+
+        // Ten sam stan na przycisku, w menu i w pasku stanu: w pauzie ikona Play i napis "Wznów"
+        private void setPauseView(bool paused)
+        {
+            _isPaused = paused;
+            string text = paused ? "Wznów" : "Pauza";
+            toolStripButtonPause.Image = paused ? Properties.Resources.Play : Properties.Resources.Pause;
+            toolStripButtonPause.Text = text;
+            toolStripButtonPause.ToolTipText = $"{text} (F6, spacja)";
+            pauzaToolStripMenuItem.Text = text;
+            statusLabel.Text = paused ? "Pauza - F6 albo spacja wznawia odtwarzanie." : "";
+        }
+
         // Scena gra: Start wyłączony, Stop włączony; nie gra: odwrotnie.
         // Menu ma zawsze ten sam stan co pasek - nieaktywne pozycje są wyszarzone, nie ukryte.
         private void setPlaybackButtons(bool isPlaying)
@@ -215,6 +246,11 @@ namespace SoundScenesOpenAL_GUI
             toolStripButtonStop.Enabled = isPlaying;
             uruchomSceneToolStripMenuItem.Enabled = !isPlaying;
             zatrzymajSceneToolStripMenuItem.Enabled = isPlaying;
+            toolStripButtonPause.Enabled = isPlaying;
+            pauzaToolStripMenuItem.Enabled = isPlaying;
+            // Nowe odtwarzanie i koniec sceny (także Stop w pauzie) zaczynają bez pauzy
+            if (_isPaused)
+                setPauseView(false);
 
             // Tworzenie i zapis sceny tylko, gdy nic nie gra
             nowaScenaToolStripMenuItem.Enabled = !isPlaying;
@@ -324,11 +360,14 @@ namespace SoundScenesOpenAL_GUI
                 return base.ProcessCmdKey(ref msg, keyData);
 
             var listener = _scenePlayer.ListenerControl;
-            // keyData zawiera też modyfikatory - np. Shift+F5 czy Ctrl+W nie pasują do żadnego przypadku
+            // keyData zawiera też modyfikatory - np. Shift+Spacja czy Ctrl+W nie pasują do żadnego przypadku
             switch (keyData)
             {
                 case Keys.Escape:
                     toolStripButtonStop.PerformClick();
+                    return true;
+                case Keys.Space:
+                    pauzaToolStripMenuItem_Click(this, EventArgs.Empty);
                     return true;
                 case Keys.W:
                 case Keys.Up:

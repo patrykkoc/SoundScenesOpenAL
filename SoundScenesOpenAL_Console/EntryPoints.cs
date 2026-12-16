@@ -154,7 +154,7 @@ namespace SoundScenesOpenAL_Console
 
             Console.WriteLine($"Odtwarzanie: {scene.Name}.");
             Console.WriteLine("W / strzałka w górę - krok do przodu, S / strzałka w dół - krok do tyłu, A / D - krok w bok,");
-            Console.WriteLine("strzałka w lewo / w prawo - obrót głowy, Esc - zatrzymanie.");
+            Console.WriteLine("strzałka w lewo / w prawo - obrót głowy, spacja - pauza / wznowienie, Esc - zatrzymanie.");
             playThread.Start();
 
             bool stopped = false;
@@ -170,6 +170,9 @@ namespace SoundScenesOpenAL_Console
                         case ConsoleKey.Escape:
                             player.Stop();
                             stopped = true;
+                            break;
+                        case ConsoleKey.Spacebar:
+                            player.TogglePause();
                             break;
                         case ConsoleKey.W:
                         case ConsoleKey.UpArrow:
@@ -199,7 +202,8 @@ namespace SoundScenesOpenAL_Console
                 string hrtf = player.DeviceOpened ? $" | HRTF: {DescribeStatus(player.HrtfStatus)}" : "";
                 var position = listener.Position;
                 string pose = $" | x = {position.X,5:0.00} z = {position.Z,5:0.00} kąt = {listener.YawDegrees,4:0}°";
-                string line = $"t = {player.CurrentTime,5:0.0} / {scene.Duration:0.0} s{pose}{hrtf}";
+                string paused = player.IsPaused ? " | PAUZA" : "";
+                string line = $"t = {player.CurrentTime,5:0.0} / {scene.Duration:0.0} s{paused}{pose}{hrtf}";
                 if (!Console.IsOutputRedirected)
                 {
                     // Linia dokładnie na szerokość okna (bez ostatniej kolumny): dłuższa zawinęłaby się i "\r" nie wróciłby
