@@ -34,12 +34,21 @@ namespace SoundScenesOpenAL_GUI
                 NumberOfSamples = 4
             })
             {
-                Dock = DockStyle.Fill
+                Dock = DockStyle.Fill,
+                // Widok 3D ma w środku osobne okno natywne, które z fokusem przejmuje całą klawiaturę
+                // (Tab, F5, Ctrl+S... nie docierają wtedy do formularza). Z klawiatury i tak nic się na nim nie robi,
+                // więc nie dostaje fokusu - patrz focusSourceList
+                TabStop = false
             };
             Controls.Add(_gl);
             // Dock.Fill na wierzchu kolejności: wypełnia miejsce, które zostaje po menu, pasku narzędzi i pasku stanu,
             // zamiast wchodzić pod nie (WinForms układa dokowane kontrolki od końca kolekcji Controls)
             _gl.BringToFront();
+            // Po starcie fokus na liście źródeł: działa Tab, skróty z menu i czytnik ekranu od razu czyta listę
+            ActiveControl = listSources;
+            // Zabezpieczenie, gdyby widok dostał fokus inną drogą. BeginInvoke - nie zmieniamy fokusu
+            // w trakcie obsługi zdarzenia fokusu
+            _gl.GotFocus += (_, _) => BeginInvoke(focusSourceList);
 
             _gl.Load += (_, __) =>
             {
@@ -87,6 +96,8 @@ namespace SoundScenesOpenAL_GUI
             {
                 if (e.Button == _dragButton)
                     _dragging = false;
+                // Kliknięcie oddaje fokus oknu natywnemu widoku - zabieramy go z powrotem, żeby klawiatura dalej działała
+                focusSourceList();
             };
             _gl.MouseMove += (s, e) =>
             {
@@ -105,6 +116,22 @@ namespace SoundScenesOpenAL_GUI
                 _camDistance -= e.Delta * 0.1f;
                 _camDistance = Math.Clamp(_camDistance, 10f, 300f);
             };
+        }
+
+        // Fokus na liście źródeł - jedynym miejscu okna obsługiwanym samą klawiaturą
+        private void focusSourceList()
+        {
+            if (!listSources.Focused)
+                listSources.Focus();
+        }
+
+        // Edycja → Lista źródeł (Ctrl+L): przejście do listy z dowolnego miejsca. Bez zaznaczenia czytnik ekranu
+        // nie miałby czego przeczytać, więc wtedy zaznaczamy pierwsze źródło
+        private void listaZrodelToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            focusSourceList();
+            if (listSources.SelectedIndex < 0 && listSources.Items.Count > 0)
+                listSources.SelectedIndex = 0;
         }
 
         // W trakcie odtwarzania słuchacz z ListenerControl (ruch z klawiatury), poza nim pozycja startowa ze sceny.
@@ -126,7 +153,7 @@ namespace SoundScenesOpenAL_GUI
 
             _dragging = false;
             statusLabel.Text = on
-                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery: środkowy przycisk myszy). Lista po prawej: edycja i usuwanie."
+                ? "Kliknij na planszy, aby dodać źródło (obracanie kamery: środkowy przycisk myszy)."
                 : "";
             updateEditModeView();
         }
@@ -138,7 +165,7 @@ namespace SoundScenesOpenAL_GUI
         private void updateEditModeView()
         {
             editModeLabel.Visible = isEditMode();
-            // Lista źródeł po prawej widoczna zawsze; Edytuj/Usuń działają tylko w trybie edycji i poza odtwarzaniem
+            // Edytuj/Usuń zależą od odtwarzania (setPlaybackButtons woła tę metodę), nie od trybu edycji
             updateSourceButtons();
             // _gl powstaje w OnLoad, a setPlaybackButtons bywa wołane wcześniej (wczytanie sceny w konstruktorze)
             if (_gl != null)
@@ -196,6 +223,8 @@ namespace SoundScenesOpenAL_GUI
             finally
             {
                 _pickMarker = null;
+                // Po zamknięciu okienka fokus wraca tam, skąd je otwarto - przy kliknięciu na planszy byłby to widok 3D
+                focusSourceList();
             }
             if (result != DialogResult.OK || form.CreatedSource == null)
                 return;
@@ -217,7 +246,7 @@ namespace SoundScenesOpenAL_GUI
             }
         }
 
-        // ---- Lista źródeł (panel po prawej w trybie edycji) ----
+        // ---- Lista źródeł (panel po prawej, widoczny zawsze) ----
         // Pozycja na liście = indeks w _scene.Sources (nazwy źródeł mogą się powtarzać, więc nie szukamy po nazwie).
 
         // Odświeżenie po każdej zmianie sceny (wczytanie, nowa scena, dodanie, edycja, usunięcie); select = źródło do zaznaczenia
@@ -245,17 +274,33 @@ namespace SoundScenesOpenAL_GUI
             return _scene != null && index >= 0 && index < _scene.Sources.Count ? _scene.Sources[index] : null;
         }
 
-        // Edytować i usuwać można tylko w trybie edycji (poza nim lista służy do podglądu) i tylko, gdy scena nie gra -
+        // Edytować i usuwać można zawsze, gdy scena nie gra (bez włączania trybu edycji - obsługa samą klawiaturą) -
         // edycja i usuwanie zmieniają listę źródeł, którą czyta wątek odtwarzania.
-        // Wspólny warunek dla przycisków, podwójnego kliknięcia i klawiszy Enter/Delete
-        private bool canChangeSources() => isEditMode() && !_isPlaying && selectedSource() != null;
+        // Wspólny warunek dla przycisków, menu, podwójnego kliknięcia i klawiszy Enter/Delete
+        private bool canChangeSources() => !_isPlaying && selectedSource() != null;
 
-        // Poza trybem edycji przyciski są wyszarzone, a nie ukryte (jak pozostałe wyłączone polecenia)
+        // W trakcie odtwarzania i bez zaznaczenia przyciski są wyszarzone, a nie ukryte (jak pozostałe wyłączone polecenia).
+        // Ten sam stan mają pozycje w menu Edycja i w menu kontekstowym listy
         private void updateSourceButtons()
         {
             bool enabled = canChangeSources();
             buttonEditSource.Enabled = enabled;
             buttonDeleteSource.Enabled = enabled;
+            edytujZrodloToolStripMenuItem.Enabled = enabled;
+            usunZrodloToolStripMenuItem.Enabled = enabled;
+            edytujZrodloContextMenuItem.Enabled = enabled;
+            usunZrodloContextMenuItem.Enabled = enabled;
+        }
+
+        // ListBox sam nie zaznacza elementu prawym przyciskiem - bez tego menu kontekstowe działałoby
+        // na poprzednio zaznaczonym źródle, a nie na tym pod kursorem
+        private void listSources_MouseDown(object? sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right)
+                return;
+            int index = listSources.IndexFromPoint(e.Location);
+            if (index != ListBox.NoMatches)
+                listSources.SelectedIndex = index;
         }
 
         private void listSources_SelectedIndexChanged(object? sender, EventArgs e)
@@ -263,7 +308,8 @@ namespace SoundScenesOpenAL_GUI
             updateSourceButtons();
         }
 
-        // Enter = Edytuj, Delete = Usuń (jak przyciski pod listą)
+        // Enter = Edytuj, Delete = Usuń (jak przyciski pod listą). Menu kontekstowe (prawy przycisk,
+        // klawisz menu, Shift+F10) obsługuje sam ListBox przez ContextMenuStrip
         private void listSources_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)

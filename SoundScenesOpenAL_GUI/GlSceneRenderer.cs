@@ -42,7 +42,7 @@ namespace SoundScenesOpenAL_GUI
             ['9'] = new[] { 1f, 0.5f, 0f, 0.5f,   0f, 0.5f, 0f, 1f,   0f, 1f, 1f, 1f,   1f, 1f, 1f, 0f,   1f, 0f, 0f, 0f },
         };
         // listener: bieżący słuchacz (w trakcie odtwarzania przesuwany klawiszami), a nie ten zapisany w scenie;
-        // highlighted: źródło zaznaczone na liście w trybie edycji (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy;
+        // highlighted: źródło zaznaczone na liście (null = żadne) - ścieżka i punkt w innym kolorze, punkt większy;
         // pickMarker: kliknięty punkt podłogi, gdy otwarte jest okienko "Dodaj źródło" (null = brak znacznika)
         public void Render(Scene? scene, Listener? listener, float currentTime, int width, int height,
                            float yawDeg, float pitchDeg, float distance, Source? highlighted = null,
@@ -79,7 +79,7 @@ namespace SoundScenesOpenAL_GUI
                 DrawPath(src, isHighlighted);
                 bool active = PathInterpolator.TryGetState(src.Path, currentTime, out var p, out _);
                 DrawSourcePoint(p, active, isHighlighted);
-                // Numer jak na liście źródeł w trybie edycji ("1. nazwa") - od 1, nie od 0
+                // Numer jak na liście źródeł ("1. nazwa") - od 1, nie od 0
                 DrawSourceNumber(i + 1, p, isHighlighted, screenRight, screenUp);
             }
         }

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             menuStrip1 = new MenuStrip();
             plikToolStripMenuItem1 = new ToolStripMenuItem();
             uruchomSceneToolStripMenuItem = new ToolStripMenuItem();
@@ -42,6 +43,12 @@
             edycjaToolStripMenuItem = new ToolStripMenuItem();
             trybEdycjiToolStripMenuItem = new ToolStripMenuItem();
             dodajZrodloToolStripMenuItem = new ToolStripMenuItem();
+            edytujZrodloToolStripMenuItem = new ToolStripMenuItem();
+            usunZrodloToolStripMenuItem = new ToolStripMenuItem();
+            listaZrodelToolStripMenuItem = new ToolStripMenuItem();
+            contextMenuSources = new ContextMenuStrip(components);
+            edytujZrodloContextMenuItem = new ToolStripMenuItem();
+            usunZrodloContextMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             editModeLabel = new ToolStripStatusLabel();
             statusLabel = new ToolStripStatusLabel();
@@ -57,6 +64,7 @@
             buttonDeleteSource = new Button();
             labelSources = new Label();
             menuStrip1.SuspendLayout();
+            contextMenuSources.SuspendLayout();
             statusStrip1.SuspendLayout();
             toolStrip1.SuspendLayout();
             panelSources.SuspendLayout();
@@ -150,7 +158,7 @@
             //
             // edycjaToolStripMenuItem
             //
-            edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dodajZrodloToolStripMenuItem, trybEdycjiToolStripMenuItem });
+            edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { listaZrodelToolStripMenuItem, dodajZrodloToolStripMenuItem, edytujZrodloToolStripMenuItem, usunZrodloToolStripMenuItem, trybEdycjiToolStripMenuItem });
             edycjaToolStripMenuItem.Name = "edycjaToolStripMenuItem";
             edycjaToolStripMenuItem.Size = new Size(56, 20);
             edycjaToolStripMenuItem.Text = "Edycja";
@@ -171,6 +179,54 @@
             dodajZrodloToolStripMenuItem.Size = new Size(180, 22);
             dodajZrodloToolStripMenuItem.Text = "Dodaj źródło...";
             dodajZrodloToolStripMenuItem.Click += dodajZrodloToolStripMenuItem_Click;
+            //
+            // edytujZrodloToolStripMenuItem
+            // Enter i Delete działają na liście źródeł (listSources_KeyDown), w menu tylko opis klawisza -
+            // prawdziwy skrót działałby w całym oknie
+            //
+            edytujZrodloToolStripMenuItem.Name = "edytujZrodloToolStripMenuItem";
+            edytujZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Enter";
+            edytujZrodloToolStripMenuItem.Size = new Size(180, 22);
+            edytujZrodloToolStripMenuItem.Text = "Edytuj źródło...";
+            edytujZrodloToolStripMenuItem.Click += buttonEditSource_Click;
+            //
+            // usunZrodloToolStripMenuItem
+            //
+            usunZrodloToolStripMenuItem.Name = "usunZrodloToolStripMenuItem";
+            usunZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Delete";
+            usunZrodloToolStripMenuItem.Size = new Size(180, 22);
+            usunZrodloToolStripMenuItem.Text = "Usuń źródło";
+            usunZrodloToolStripMenuItem.Click += buttonDeleteSource_Click;
+            //
+            // listaZrodelToolStripMenuItem
+            //
+            listaZrodelToolStripMenuItem.Name = "listaZrodelToolStripMenuItem";
+            listaZrodelToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.L;
+            listaZrodelToolStripMenuItem.Size = new Size(180, 22);
+            listaZrodelToolStripMenuItem.Text = "Lista źródeł";
+            listaZrodelToolStripMenuItem.Click += listaZrodelToolStripMenuItem_Click;
+            //
+            // contextMenuSources
+            //
+            contextMenuSources.Items.AddRange(new ToolStripItem[] { edytujZrodloContextMenuItem, usunZrodloContextMenuItem });
+            contextMenuSources.Name = "contextMenuSources";
+            contextMenuSources.Size = new Size(140, 48);
+            //
+            // edytujZrodloContextMenuItem
+            //
+            edytujZrodloContextMenuItem.Name = "edytujZrodloContextMenuItem";
+            edytujZrodloContextMenuItem.ShortcutKeyDisplayString = "Enter";
+            edytujZrodloContextMenuItem.Size = new Size(139, 22);
+            edytujZrodloContextMenuItem.Text = "Edytuj...";
+            edytujZrodloContextMenuItem.Click += buttonEditSource_Click;
+            //
+            // usunZrodloContextMenuItem
+            //
+            usunZrodloContextMenuItem.Name = "usunZrodloContextMenuItem";
+            usunZrodloContextMenuItem.ShortcutKeyDisplayString = "Delete";
+            usunZrodloContextMenuItem.Size = new Size(139, 22);
+            usunZrodloContextMenuItem.Text = "Usuń";
+            usunZrodloContextMenuItem.Click += buttonDeleteSource_Click;
             //
             // statusStrip1
             //
@@ -262,11 +318,14 @@
             //
             listSources.Dock = DockStyle.Fill;
             listSources.IntegralHeight = false;
+            listSources.AccessibleName = "Źródła w scenie";
+            listSources.ContextMenuStrip = contextMenuSources;
             listSources.Name = "listSources";
             listSources.TabIndex = 0;
             listSources.SelectedIndexChanged += listSources_SelectedIndexChanged;
             listSources.DoubleClick += buttonEditSource_Click;
             listSources.KeyDown += listSources_KeyDown;
+            listSources.MouseDown += listSources_MouseDown;
             //
             // panelSourceButtons
             //
@@ -311,6 +370,7 @@
             Text = "SoundScenesGUI";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
+            contextMenuSources.ResumeLayout(false);
             statusStrip1.ResumeLayout(false);
             statusStrip1.PerformLayout();
             toolStrip1.ResumeLayout(false);
@@ -336,6 +396,12 @@
         private ToolStripMenuItem edycjaToolStripMenuItem;
         private ToolStripMenuItem trybEdycjiToolStripMenuItem;
         private ToolStripMenuItem dodajZrodloToolStripMenuItem;
+        private ToolStripMenuItem edytujZrodloToolStripMenuItem;
+        private ToolStripMenuItem usunZrodloToolStripMenuItem;
+        private ToolStripMenuItem listaZrodelToolStripMenuItem;
+        private ContextMenuStrip contextMenuSources;
+        private ToolStripMenuItem edytujZrodloContextMenuItem;
+        private ToolStripMenuItem usunZrodloContextMenuItem;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel statusLabel;
         private ToolStripStatusLabel editModeLabel;
