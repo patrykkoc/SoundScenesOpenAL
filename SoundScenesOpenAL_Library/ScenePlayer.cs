@@ -82,100 +82,58 @@ namespace SoundScenesOpenAL_Library
         private void PlayLocked(float stepSeconds)
         {
             float sceneDuration = _scene.Duration;
-            var alSources = new List<ALSource>();
 
-            // using + finally: źródła i urządzenie są zwalniane także po wyjątku (np. brak pliku WAV)
+            // using: źródła i urządzenie są zwalniane także po wyjątku (np. brak pliku WAV);
+            // źródła przed urządzeniem (odwrotna kolejność deklaracji)
             using var device = new SoundDevice(hrtf: _hrtfMode);
             SetDeviceState(opened: true, status: device.HrtfStatus);
-            try
+            using var sources = new SceneSources(_scene);
+
+            // Czas sceny z zegara, a nie z sumy Sleep() - Sleep na Windows trwa dłużej niż zadano
+            var clock = Stopwatch.StartNew();
+
+            // Źródła, które grały w chwili pauzy - tylko je wznawiamy. AL.SourcePlay na źródle już
+            // zakończonym (Stopped) zagrałoby je od początku
+            var pausedIds = new List<int>();
+
+            while (!_stopRequested)
             {
-                // Model odległości: głośność maleje odwrotnie proporcjonalnie do odległości (domyślny model OpenAL).
-                // Ustawiony jawnie, żeby zachowanie sceny nie zależało od domyślnych ustawień implementacji.
-                AL.DistanceModel(ALDistanceModel.InverseDistanceClamped);
-
-                // Utworzenie ALSource dla każdego Source
-                foreach (var src in _scene.Sources)
-                    alSources.Add(new ALSource(src));
-
-                // Czy źródło zostało już uruchomione - każde startuje raz, w chwili aktywacji
-                var started = new bool[alSources.Count];
-                var toStart = new List<int>();
-
-                // Czas sceny z zegara, a nie z sumy Sleep() - Sleep na Windows trwa dłużej niż zadano
-                var clock = Stopwatch.StartNew();
-
-                // Źródła, które grały w chwili pauzy - tylko je wznawiamy. AL.SourcePlay na źródle już
-                // zakończonym (Stopped) zagrałoby je od początku
-                var pausedIds = new List<int>();
-
-                while (!_stopRequested)
+                if (_pauseRequested != _isPaused)
                 {
-                    if (_pauseRequested != _isPaused)
-                    {
-                        if (_pauseRequested)
-                            PauseSources(alSources, pausedIds, clock);
-                        else
-                            ResumeSources(pausedIds, clock);
-                    }
-
-                    // W pauzie czas sceny stoi, więc źródeł nie ma po co przestawiać - czekamy na wznowienie albo Stop.
-                    // Słuchacza można przesuwać także w pauzie (GUI rysuje go na bieżąco)
-                    if (_isPaused)
-                    {
-                        ALListenerHelper.Apply(ListenerControl.ToListener());
-                        Thread.Sleep((int)(stepSeconds * 1000));
-                        continue;
-                    }
-
-                    float currentTime = (float)clock.Elapsed.TotalSeconds;
-                    if (currentTime > sceneDuration)
-                    {
-                        _currentTime = sceneDuration;
-                        break;
-                    }
-                    _currentTime = currentTime;
-
-                    // Słuchacz mógł zostać przesunięty z innego wątku - ustawiany tutaj, w wątku odtwarzania, jak źródła
-                    ALListenerHelper.Apply(ListenerControl.ToListener());
-
-                    toStart.Clear();
-                    for (int i = 0; i < alSources.Count; i++)
-                    {
-                        var alSource = alSources[i];
-
-                        if (PathInterpolator.TryGetState(alSource.Path, currentTime, out Vector3 position, out Vector3 velocity))
-                        {
-                            alSource.SetPositionAndVelocity(position, velocity);
-
-                            // Loop=true zapętla się w OpenAL, Loop=false gra jednorazowo (bez restartu po zakończeniu)
-                            if (!started[i])
-                            {
-                                toStart.Add(alSource.SourceId);
-                                started[i] = true;
-                            }
-                        }
-                        else if (started[i])
-                        {
-                            alSource.Stop();
-                        }
-                    }
-
-                    // Źródła aktywowane w tym kroku startują jednym wywołaniem - w tym samym cyklu miksera
-                    if (toStart.Count > 0)
-                        AL.SourcePlay(toStart.Count, toStart.ToArray());
-
-                    Thread.Sleep((int)(stepSeconds * 1000));
+                    if (_pauseRequested)
+                        PauseSources(sources.Sources, pausedIds, clock);
+                    else
+                        ResumeSources(pausedIds, clock);
                 }
-            }
-            finally
-            {
-                foreach (var alSource in alSources)
-                    alSource.Dispose();
+
+                // W pauzie czas sceny stoi, więc źródeł nie ma po co przestawiać - czekamy na wznowienie albo Stop.
+                // Słuchacza można przesuwać także w pauzie (GUI rysuje go na bieżąco)
+                if (_isPaused)
+                {
+                    ALListenerHelper.Apply(ListenerControl.ToListener());
+                    Thread.Sleep((int)(stepSeconds * 1000));
+                    continue;
+                }
+
+                float currentTime = (float)clock.Elapsed.TotalSeconds;
+                if (currentTime > sceneDuration)
+                {
+                    _currentTime = sceneDuration;
+                    break;
+                }
+                _currentTime = currentTime;
+
+                // Słuchacz mógł zostać przesunięty z innego wątku - ustawiany tutaj, w wątku odtwarzania, jak źródła
+                ALListenerHelper.Apply(ListenerControl.ToListener());
+
+                sources.Update(currentTime);
+
+                Thread.Sleep((int)(stepSeconds * 1000));
             }
         }
 
         // Zegar staje razem ze źródłami - po wznowieniu scena idzie dalej od tej samej chwili
-        private void PauseSources(List<ALSource> alSources, List<int> pausedIds, Stopwatch clock)
+        private void PauseSources(IReadOnlyList<ALSource> alSources, List<int> pausedIds, Stopwatch clock)
         {
             clock.Stop();
             pausedIds.Clear();
