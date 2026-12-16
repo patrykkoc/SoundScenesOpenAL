@@ -14,7 +14,8 @@ namespace SoundScenesOpenAL_Library
     {
         // Kontekst OpenAL jest wspólny dla całego procesu, więc naraz gra tylko jeden player.
         // Nowe Play() czeka, aż poprzednie odtwarzanie zwolni źródła i urządzenie (szybkie Stop→Start w GUI).
-        private static readonly object PlaybackLock = new();
+        // Tę samą blokadę bierze eksport do WAV (SceneWavExporter).
+        internal static readonly object PlaybackLock = new();
 
         private readonly Scene _scene;
         private readonly HrtfMode _hrtfMode;

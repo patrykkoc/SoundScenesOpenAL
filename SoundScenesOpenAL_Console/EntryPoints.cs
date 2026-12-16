@@ -33,6 +33,7 @@ namespace SoundScenesOpenAL_Console
                     Console.WriteLine($"{i + 1}. {scenes[i].Label}");
                 Console.WriteLine($"h. HRTF: {DescribeMode(_hrtfMode)} (zmień)");
                 Console.WriteLine("c. Wczytaj scenę z CSV i zapisz jako JSON");
+                Console.WriteLine("e. Zapisz scenę do pliku WAV");
                 Console.WriteLine("0. Wyjście");
                 Console.Write("Wybierz scenę: ");
 
@@ -50,6 +51,12 @@ namespace SoundScenesOpenAL_Console
                 if (input.Trim().Equals("c", StringComparison.OrdinalIgnoreCase))
                 {
                     ImportCsv();
+                    continue;
+                }
+
+                if (input.Trim().Equals("e", StringComparison.OrdinalIgnoreCase))
+                {
+                    ExportWav(scenes);
                     continue;
                 }
 
@@ -139,6 +146,67 @@ namespace SoundScenesOpenAL_Console
             {
                 Console.WriteLine($"Błąd: {ex.Message}");
             }
+        }
+
+        // Scena z listy zapisana do pliku WAV obok pliku sceny (ta sama nazwa, rozszerzenie .wav).
+        // Nic nie gra przez głośniki - OpenAL renderuje scenę prosto do pliku, HRTF zawsze włączony.
+        private static void ExportWav(List<SceneEntry> scenes)
+        {
+            Console.Write("Numer sceny do zapisu jako WAV (Enter = powrót): ");
+            string? input = Console.ReadLine()?.Trim();
+            if (string.IsNullOrEmpty(input))
+                return;
+
+            if (!int.TryParse(input, out int choice) || choice < 1 || choice > scenes.Count)
+            {
+                Console.WriteLine("Nieprawidłowy wybór.");
+                return;
+            }
+
+            string scenePath = scenes[choice - 1].Path;
+            string wavPath = Path.ChangeExtension(scenePath, ".wav");
+
+            try
+            {
+                var scene = Scene.LoadFromJson(scenePath);
+
+                if (File.Exists(wavPath))
+                {
+                    Console.Write($"Plik {Path.GetFileName(wavPath)} już istnieje. Nadpisać? (t/n): ");
+                    if (!string.Equals(Console.ReadLine()?.Trim(), "t", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine("Nie zapisano.");
+                        return;
+                    }
+                }
+
+                Console.WriteLine($"Zapisywanie: {scene.Name} ({scene.Duration:0.#} s)...");
+
+                // Postęp co 10%: krótko, czytelnie także dla czytnika ekranu.
+                // Report wołane synchronicznie w tym samym wątku (nie Progress<T>, który przenosi wywołania do puli wątków)
+                int lastTenth = 0;
+                var progress = new SyncProgress(fraction =>
+                {
+                    int tenth = (int)(fraction * 10);
+                    if (tenth > lastTenth && tenth < 10)
+                    {
+                        lastTenth = tenth;
+                        Console.WriteLine($"{tenth * 10}%");
+                    }
+                });
+
+                var hrtfStatus = SceneWavExporter.Export(scene, wavPath, progress);
+                Console.WriteLine($"Zapisano {wavPath} (44 100 Hz, 16 bitów, stereo). HRTF: {DescribeStatus(hrtfStatus)}.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Błąd: {ex.Message}");
+            }
+        }
+
+        private sealed class SyncProgress(Action<double> report) : IProgress<double>
+        {
+            public void Report(double value) => report(value);
         }
 
         // Odtwarzanie w osobnym wątku; postęp w jednej linii, klawisze sterują słuchaczem, Esc zatrzymuje scenę
