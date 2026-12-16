@@ -41,6 +41,7 @@
             zapiszJakoToolStripMenuItem = new ToolStripMenuItem();
             edycjaToolStripMenuItem = new ToolStripMenuItem();
             trybEdycjiToolStripMenuItem = new ToolStripMenuItem();
+            dodajZrodloToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             editModeLabel = new ToolStripStatusLabel();
             statusLabel = new ToolStripStatusLabel();
@@ -149,7 +150,7 @@
             //
             // edycjaToolStripMenuItem
             //
-            edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { trybEdycjiToolStripMenuItem });
+            edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dodajZrodloToolStripMenuItem, trybEdycjiToolStripMenuItem });
             edycjaToolStripMenuItem.Name = "edycjaToolStripMenuItem";
             edycjaToolStripMenuItem.Size = new Size(56, 20);
             edycjaToolStripMenuItem.Text = "Edycja";
@@ -162,6 +163,14 @@
             trybEdycjiToolStripMenuItem.Size = new Size(180, 22);
             trybEdycjiToolStripMenuItem.Text = "Tryb edycji";
             trybEdycjiToolStripMenuItem.CheckedChanged += editMode_CheckedChanged;
+            //
+            // dodajZrodloToolStripMenuItem
+            //
+            dodajZrodloToolStripMenuItem.Name = "dodajZrodloToolStripMenuItem";
+            dodajZrodloToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.D;
+            dodajZrodloToolStripMenuItem.Size = new Size(180, 22);
+            dodajZrodloToolStripMenuItem.Text = "Dodaj źródło...";
+            dodajZrodloToolStripMenuItem.Click += dodajZrodloToolStripMenuItem_Click;
             //
             // statusStrip1
             //
@@ -326,6 +335,7 @@
         private ToolStripMenuItem zapiszJakoToolStripMenuItem;
         private ToolStripMenuItem edycjaToolStripMenuItem;
         private ToolStripMenuItem trybEdycjiToolStripMenuItem;
+        private ToolStripMenuItem dodajZrodloToolStripMenuItem;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel statusLabel;
         private ToolStripStatusLabel editModeLabel;

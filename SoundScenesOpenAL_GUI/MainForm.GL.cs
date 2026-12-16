@@ -145,7 +145,7 @@ namespace SoundScenesOpenAL_GUI
                 _gl.Cursor = isEditMode() && !_isPlaying ? Cursors.Cross : Cursors.Default;
         }
 
-        // Kliknięty punkt na podłodze otwiera okienko "Dodaj źródło"; po OK źródło trafia do sceny (zapis: Plik → Zapisz)
+        // Kliknięty punkt na podłodze (tryb edycji) otwiera okienko "Dodaj źródło" z tym punktem jako pozycją startową
         private void pickFloorPoint(Point mouse)
         {
             if (_scene == null)
@@ -161,10 +161,31 @@ namespace SoundScenesOpenAL_GUI
                 return;
             }
 
+            addSourceAt(point.X, point.Z);
+        }
+
+        // Edycja → Dodaj źródło (Ctrl+D): to samo okienko bez klikania na planszy, działa też poza trybem edycji
+        // (obsługa samą klawiaturą). Pozycja startowa = X/Z słuchacza sceny, do zmiany w okienku.
+        private void dodajZrodloToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (_scene == null)
+            {
+                statusLabel.Text = "Brak sceny - utwórz nową (Ctrl+N) albo wczytaj istniejącą (Ctrl+O).";
+                return;
+            }
+
+            var listenerPosition = _scene.Listener.Position;
+            addSourceAt(listenerPosition.X, listenerPosition.Z);
+        }
+
+        // Wspólne dla kliknięcia na planszy i menu: okienko "Dodaj źródło" z pozycją startową (x, z);
+        // po OK źródło trafia do sceny (zapis: Plik → Zapisz)
+        private void addSourceAt(float x, float z)
+        {
             // Znacznik widoczny, dopóki okienko jest otwarte (timer odświeża planszę także w trakcie ShowDialog)
             // i przesuwa się razem ze zmianą X/Z w okienku; po OK źródło rysuje się już normalnie, po Anuluj nic nie zostaje.
-            // Pozycja znacznika brana z pól, bo pole mogło przyciąć kliknięty punkt do swojego zakresu
-            using var form = new AddSourceForm(point.X, point.Z);
+            // Pozycja znacznika brana z pól, bo pole mogło przyciąć punkt startowy do swojego zakresu
+            using var form = new AddSourceForm(x, z);
             form.StartPositionChanged += (_, _) => _pickMarker = new System.Numerics.Vector3(form.StartX, 0f, form.StartZ);
             DialogResult result;
             _pickMarker = new System.Numerics.Vector3(form.StartX, 0f, form.StartZ);

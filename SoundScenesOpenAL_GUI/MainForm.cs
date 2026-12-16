@@ -220,6 +220,8 @@ namespace SoundScenesOpenAL_GUI
             nowaScenaToolStripMenuItem.Enabled = !isPlaying;
             zapiszToolStripMenuItem.Enabled = !isPlaying;
             zapiszJakoToolStripMenuItem.Enabled = !isPlaying;
+            // Dodanie źródła zmienia listę źródeł, którą czyta wątek odtwarzania
+            dodajZrodloToolStripMenuItem.Enabled = !isPlaying;
 
             // Kursor nad planszą zależy od trybu edycji i od tego, czy scena gra
             updateEditModeView();
