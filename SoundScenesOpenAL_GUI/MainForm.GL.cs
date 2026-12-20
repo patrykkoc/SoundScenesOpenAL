@@ -1,6 +1,7 @@
 ﻿using OpenTK.GLControl;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Windowing.Common;
+using System.Runtime.InteropServices;
 
 namespace SoundScenesOpenAL_GUI
 {
@@ -23,6 +24,22 @@ namespace SoundScenesOpenAL_GUI
         // Kliknięty punkt podłogi, rysowany jako znacznik tylko na czas otwartego okienka "Dodaj źródło" (null = brak)
         private System.Numerics.Vector3? _pickMarker;
 
+        // Nazwa i opis widoku 3D dla czytnika ekranu
+        private const string GlViewAccessibleName = "Widok 3D sceny";
+        private const string GlViewAccessibleDescription = "Tylko podgląd, obsługa myszą: obrót przeciąganiem, przybliżanie kółkiem.";
+
+        // GetWindow: https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getwindow
+        // GW_CHILD = 5 - pierwsze okno potomne (tu: okno GLFW, które GLControl tworzy w sobie)
+        private const uint GW_CHILD = 5;
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        // SetWindowTextW: https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setwindowtextw
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetWindowText(IntPtr hWnd, string lpString);
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -38,12 +55,20 @@ namespace SoundScenesOpenAL_GUI
                 // Widok 3D ma w środku osobne okno natywne, które z fokusem przejmuje całą klawiaturę
                 // (Tab, F5, Ctrl+S... nie docierają wtedy do formularza). Z klawiatury i tak nic się na nim nie robi,
                 // więc nie dostaje fokusu - patrz focusSourceList
-                TabStop = false
+                TabStop = false,
+                AccessibleName = GlViewAccessibleName,
+                AccessibleDescription = GlViewAccessibleDescription
             };
             Controls.Add(_gl);
             // Dock.Fill na wierzchu kolejności: wypełnia miejsce, które zostaje po menu, pasku narzędzi i pasku stanu,
             // zamiast wchodzić pod nie (WinForms układa dokowane kontrolki od końca kolekcji Controls)
             _gl.BringToFront();
+            // Czytnik ekranu (NVDA) czyta tytuł wewnętrznego okna GLFW - domyślnie "OpenTK Window".
+            // GLControl 4.0.2 nie pozwala go ustawić, więc zmieniamy go przez WinAPI. Okno GLFW powstaje razem
+            // z uchwytem kontrolki (_gl.Handle), więc już tu istnieje
+            IntPtr nativeWindow = GetWindow(_gl.Handle, GW_CHILD);
+            if (nativeWindow != IntPtr.Zero)
+                SetWindowText(nativeWindow, GlViewAccessibleName);
             // Po starcie fokus na liście źródeł: działa Tab, skróty z menu i czytnik ekranu od razu czyta listę
             ActiveControl = listSources;
             // Zabezpieczenie, gdyby widok dostał fokus inną drogą. BeginInvoke - nie zmieniamy fokusu
