@@ -28,6 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            toolTip = new ToolTip(components);
             labelFile = new Label();
             textBoxFile = new TextBox();
             buttonBrowse = new Button();
@@ -68,9 +70,9 @@
             //
             // textBoxFile
             //
-            textBoxFile.Location = new Point(160, 12);
+            textBoxFile.Location = new Point(172, 12);
             textBoxFile.Name = "textBoxFile";
-            textBoxFile.Size = new Size(200, 23);
+            textBoxFile.Size = new Size(188, 23);
             textBoxFile.TabIndex = 0;
             //
             // buttonBrowse
@@ -92,9 +94,9 @@
             //
             // textBoxName
             //
-            textBoxName.Location = new Point(160, 42);
+            textBoxName.Location = new Point(172, 42);
             textBoxName.Name = "textBoxName";
-            textBoxName.Size = new Size(288, 23);
+            textBoxName.Size = new Size(276, 23);
             textBoxName.TabIndex = 2;
             //
             // labelX
@@ -108,7 +110,7 @@
             //
             numericX.DecimalPlaces = 2;
             numericX.Increment = new decimal(new int[] { 25, 0, 0, 131072 });
-            numericX.Location = new Point(160, 72);
+            numericX.Location = new Point(172, 72);
             numericX.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numericX.Minimum = new decimal(new int[] { 1000, 0, 0, int.MinValue });
             numericX.Name = "numericX";
@@ -126,7 +128,7 @@
             //
             numericZ.DecimalPlaces = 2;
             numericZ.Increment = new decimal(new int[] { 25, 0, 0, 131072 });
-            numericZ.Location = new Point(160, 102);
+            numericZ.Location = new Point(172, 102);
             numericZ.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numericZ.Minimum = new decimal(new int[] { 1000, 0, 0, int.MinValue });
             numericZ.Name = "numericZ";
@@ -143,7 +145,7 @@
             // numericStartTime
             //
             numericStartTime.DecimalPlaces = 2;
-            numericStartTime.Location = new Point(160, 132);
+            numericStartTime.Location = new Point(172, 132);
             numericStartTime.Maximum = new decimal(new int[] { 3600, 0, 0, 0 });
             numericStartTime.Name = "numericStartTime";
             numericStartTime.Size = new Size(100, 23);
@@ -160,7 +162,7 @@
             //
             numericGain.DecimalPlaces = 2;
             numericGain.Increment = new decimal(new int[] { 5, 0, 0, 131072 });
-            numericGain.Location = new Point(160, 162);
+            numericGain.Location = new Point(172, 162);
             numericGain.Maximum = new decimal(new int[] { 1, 0, 0, 0 });
             numericGain.Name = "numericGain";
             numericGain.Size = new Size(100, 23);
@@ -172,23 +174,26 @@
             labelReferenceDistance.AutoSize = true;
             labelReferenceDistance.Location = new Point(12, 195);
             labelReferenceDistance.Name = "labelReferenceDistance";
-            labelReferenceDistance.Text = "&ReferenceDistance [m]:";
+            labelReferenceDistance.Text = "Odległość o&dniesienia [m]:";
             //
             // numericReferenceDistance
+            // Opis (AccessibleDescription) NVDA czyta po nazwie pola; ten sam tekst w dymku dla myszy
             //
+            numericReferenceDistance.AccessibleDescription = "Do tej odległości od słuchacza dźwięk ma pełną głośność, dalej cichnie (dwa razy dalej = 6 dB ciszej). Większa wartość = dźwięk słychać dalej. 0 = bez tłumienia z odległością.";
             numericReferenceDistance.DecimalPlaces = 2;
             numericReferenceDistance.Increment = new decimal(new int[] { 25, 0, 0, 131072 });
-            numericReferenceDistance.Location = new Point(160, 192);
+            numericReferenceDistance.Location = new Point(172, 192);
             numericReferenceDistance.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numericReferenceDistance.Name = "numericReferenceDistance";
             numericReferenceDistance.Size = new Size(100, 23);
             numericReferenceDistance.TabIndex = 7;
+            toolTip.SetToolTip(numericReferenceDistance, numericReferenceDistance.AccessibleDescription);
             numericReferenceDistance.Value = new decimal(new int[] { 1, 0, 0, 0 });
             //
             // checkBoxLoop
             //
             checkBoxLoop.AutoSize = true;
-            checkBoxLoop.Location = new Point(160, 222);
+            checkBoxLoop.Location = new Point(172, 222);
             checkBoxLoop.Name = "checkBoxLoop";
             checkBoxLoop.TabIndex = 8;
             checkBoxLoop.Text = "Pę&tla (odtwarzaj dźwięk w kółko)";
@@ -292,6 +297,7 @@
 
         #endregion
 
+        private ToolTip toolTip;
         private Label labelFile;
         private TextBox textBoxFile;
         private Button buttonBrowse;
