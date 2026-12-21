@@ -211,11 +211,11 @@
             dodajZrodloToolStripMenuItem.Click += dodajZrodloToolStripMenuItem_Click;
             //
             // edytujZrodloToolStripMenuItem
-            // Enter i Delete działają na liście źródeł (listSources_KeyDown), w menu tylko opis klawisza -
+            // Enter/E i Delete/U działają na liście źródeł (listSources_KeyDown), w menu tylko opis klawisza -
             // prawdziwy skrót działałby w całym oknie
             //
             edytujZrodloToolStripMenuItem.Name = "edytujZrodloToolStripMenuItem";
-            edytujZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Enter";
+            edytujZrodloToolStripMenuItem.ShortcutKeyDisplayString = "E, Enter";
             edytujZrodloToolStripMenuItem.Size = new Size(180, 22);
             edytujZrodloToolStripMenuItem.Text = "&Edytuj źródło...";
             edytujZrodloToolStripMenuItem.Click += buttonEditSource_Click;
@@ -223,7 +223,7 @@
             // usunZrodloToolStripMenuItem
             //
             usunZrodloToolStripMenuItem.Name = "usunZrodloToolStripMenuItem";
-            usunZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Delete";
+            usunZrodloToolStripMenuItem.ShortcutKeyDisplayString = "U, Delete";
             usunZrodloToolStripMenuItem.Size = new Size(180, 22);
             usunZrodloToolStripMenuItem.Text = "&Usuń źródło";
             usunZrodloToolStripMenuItem.Click += buttonDeleteSource_Click;
@@ -245,7 +245,7 @@
             // edytujZrodloContextMenuItem
             //
             edytujZrodloContextMenuItem.Name = "edytujZrodloContextMenuItem";
-            edytujZrodloContextMenuItem.ShortcutKeyDisplayString = "Enter";
+            edytujZrodloContextMenuItem.ShortcutKeyDisplayString = "E, Enter";
             edytujZrodloContextMenuItem.Size = new Size(139, 22);
             edytujZrodloContextMenuItem.Text = "&Edytuj...";
             edytujZrodloContextMenuItem.Click += buttonEditSource_Click;
@@ -253,7 +253,7 @@
             // usunZrodloContextMenuItem
             //
             usunZrodloContextMenuItem.Name = "usunZrodloContextMenuItem";
-            usunZrodloContextMenuItem.ShortcutKeyDisplayString = "Delete";
+            usunZrodloContextMenuItem.ShortcutKeyDisplayString = "U, Delete";
             usunZrodloContextMenuItem.Size = new Size(139, 22);
             usunZrodloContextMenuItem.Text = "&Usuń";
             usunZrodloContextMenuItem.Click += buttonDeleteSource_Click;

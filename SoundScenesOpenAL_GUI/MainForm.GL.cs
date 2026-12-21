@@ -337,17 +337,20 @@ namespace SoundScenesOpenAL_GUI
             updateSourceButtons();
         }
 
-        // Enter = Edytuj, Delete = Usuń (jak przyciski pod listą). Menu kontekstowe (prawy przycisk,
-        // klawisz menu, Shift+F10) obsługuje sam ListBox przez ContextMenuStrip
+        // Enter lub E = Edytuj, Delete lub U = Usuń (jak przyciski pod listą; litery jak w menu kontekstowym,
+        // ale bez jego otwierania). KeyData bez modyfikatorów, więc Alt+E dalej otwiera menu Edycja.
+        // Menu kontekstowe (prawy przycisk, klawisz menu, Shift+F10) obsługuje sam ListBox przez ContextMenuStrip
         private void listSources_KeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter)
+            if (e.KeyData == Keys.Enter || e.KeyData == Keys.E)
                 buttonEditSource_Click(sender, e);
-            else if (e.KeyCode == Keys.Delete)
+            else if (e.KeyData == Keys.Delete || e.KeyData == Keys.U)
                 buttonDeleteSource_Click(sender, e);
             else
                 return;
             e.Handled = true;
+            // bez tego litera trafiłaby jeszcze do ListBox jako wyszukiwanie pozycji po pierwszej literze
+            e.SuppressKeyPress = true;
         }
 
         // To samo okienko co przy dodawaniu, wypełnione danymi źródła; po OK nowe źródło zastępuje stare w tym samym miejscu listy
