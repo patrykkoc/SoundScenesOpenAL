@@ -245,7 +245,7 @@ namespace SoundScenesOpenAL_GUI
             toolStripButtonPause.Image = paused ? Properties.Resources.Play : Properties.Resources.Pause;
             toolStripButtonPause.Text = text;
             toolStripButtonPause.ToolTipText = $"{text} (F6, spacja)";
-            pauzaToolStripMenuItem.Text = text;
+            pauzaToolStripMenuItem.Text = paused ? "&Wznów" : "&Pauza"; // mnemonik tylko w menu, nie na przycisku
             statusLabel.Text = paused ? "Pauza - F6 albo spacja wznawia odtwarzanie." : "";
         }
 

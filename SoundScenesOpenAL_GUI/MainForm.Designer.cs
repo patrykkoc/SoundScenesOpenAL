@@ -77,6 +77,8 @@
             // 
             // menuStrip1
             // 
+            // Litery po "&" = skróty mnemoniczne (Alt+litera otwiera menu, w otwartym menu sama litera wybiera
+            // pozycję) - dla czytnika ekranu (NVDA) i obsługi bez myszy; na każdym poziomie menu litery są różne
             menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem, odtwarzanieToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
@@ -89,14 +91,14 @@
             plikToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { nowaScenaToolStripMenuItem, otwórzToolStripMenuItem1, zapiszToolStripMenuItem, zapiszJakoToolStripMenuItem, eksportujWavToolStripMenuItem, zamknijToolStripMenuItem1 });
             plikToolStripMenuItem1.Name = "plikToolStripMenuItem1";
             plikToolStripMenuItem1.Size = new Size(38, 20);
-            plikToolStripMenuItem1.Text = "Plik";
+            plikToolStripMenuItem1.Text = "&Plik";
             // 
             // uruchomSceneToolStripMenuItem
             // 
             uruchomSceneToolStripMenuItem.Name = "uruchomSceneToolStripMenuItem";
             uruchomSceneToolStripMenuItem.ShortcutKeys = Keys.F5;
             uruchomSceneToolStripMenuItem.Size = new Size(180, 22);
-            uruchomSceneToolStripMenuItem.Text = "Uruchom";
+            uruchomSceneToolStripMenuItem.Text = "&Uruchom";
             uruchomSceneToolStripMenuItem.Click += uruchomSceneToolStripMenuItem_Click;
             //
             // odtwarzanieToolStripMenuItem
@@ -104,7 +106,7 @@
             odtwarzanieToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { uruchomSceneToolStripMenuItem, pauzaToolStripMenuItem, zatrzymajSceneToolStripMenuItem });
             odtwarzanieToolStripMenuItem.Name = "odtwarzanieToolStripMenuItem";
             odtwarzanieToolStripMenuItem.Size = new Size(84, 20);
-            odtwarzanieToolStripMenuItem.Text = "Odtwarzanie";
+            odtwarzanieToolStripMenuItem.Text = "&Odtwarzanie";
             //
             // pauzaToolStripMenuItem
             // Spacja (w trakcie odtwarzania) obsługiwana w ProcessCmdKey - pozycja menu nie może mieć jej jako skrótu
@@ -112,7 +114,7 @@
             pauzaToolStripMenuItem.Name = "pauzaToolStripMenuItem";
             pauzaToolStripMenuItem.ShortcutKeys = Keys.F6;
             pauzaToolStripMenuItem.Size = new Size(180, 22);
-            pauzaToolStripMenuItem.Text = "Pauza";
+            pauzaToolStripMenuItem.Text = "&Pauza";
             pauzaToolStripMenuItem.Click += pauzaToolStripMenuItem_Click;
             //
             // zatrzymajSceneToolStripMenuItem
@@ -120,7 +122,7 @@
             zatrzymajSceneToolStripMenuItem.Name = "zatrzymajSceneToolStripMenuItem";
             zatrzymajSceneToolStripMenuItem.ShortcutKeys = Keys.F7;
             zatrzymajSceneToolStripMenuItem.Size = new Size(180, 22);
-            zatrzymajSceneToolStripMenuItem.Text = "Zatrzymaj";
+            zatrzymajSceneToolStripMenuItem.Text = "&Zatrzymaj";
             zatrzymajSceneToolStripMenuItem.Click += zatrzymajSceneToolStripMenuItem_Click;
             //
             // otwórzToolStripMenuItem1
@@ -128,28 +130,28 @@
             otwórzToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { jSONToolStripMenuItem, cSVToolStripMenuItem });
             otwórzToolStripMenuItem1.Name = "otwórzToolStripMenuItem1";
             otwórzToolStripMenuItem1.Size = new Size(124, 22);
-            otwórzToolStripMenuItem1.Text = "Wczytaj";
+            otwórzToolStripMenuItem1.Text = "&Wczytaj";
             // 
             // jSONToolStripMenuItem
             // 
             jSONToolStripMenuItem.Name = "jSONToolStripMenuItem";
             jSONToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
             jSONToolStripMenuItem.Size = new Size(102, 22);
-            jSONToolStripMenuItem.Text = "JSON";
+            jSONToolStripMenuItem.Text = "&JSON";
             jSONToolStripMenuItem.Click += jSONToolStripMenuItem_Click;
             //
             // cSVToolStripMenuItem
             //
             cSVToolStripMenuItem.Name = "cSVToolStripMenuItem";
             cSVToolStripMenuItem.Size = new Size(102, 22);
-            cSVToolStripMenuItem.Text = "CSV";
+            cSVToolStripMenuItem.Text = "&CSV";
             cSVToolStripMenuItem.Click += cSVToolStripMenuItem_Click;
             // 
             // zamknijToolStripMenuItem1
             // 
             zamknijToolStripMenuItem1.Name = "zamknijToolStripMenuItem1";
             zamknijToolStripMenuItem1.Size = new Size(124, 22);
-            zamknijToolStripMenuItem1.Text = "Zamknij";
+            zamknijToolStripMenuItem1.Text = "Za&mknij";
             zamknijToolStripMenuItem1.Click += zamknijToolStripMenuItem1_Click;
             //
             // nowaScenaToolStripMenuItem
@@ -157,7 +159,7 @@
             nowaScenaToolStripMenuItem.Name = "nowaScenaToolStripMenuItem";
             nowaScenaToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.N;
             nowaScenaToolStripMenuItem.Size = new Size(180, 22);
-            nowaScenaToolStripMenuItem.Text = "Nowa scena";
+            nowaScenaToolStripMenuItem.Text = "&Nowa scena";
             nowaScenaToolStripMenuItem.Click += nowaScenaToolStripMenuItem_Click;
             //
             // zapiszToolStripMenuItem
@@ -165,7 +167,7 @@
             zapiszToolStripMenuItem.Name = "zapiszToolStripMenuItem";
             zapiszToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
             zapiszToolStripMenuItem.Size = new Size(180, 22);
-            zapiszToolStripMenuItem.Text = "Zapisz";
+            zapiszToolStripMenuItem.Text = "&Zapisz";
             zapiszToolStripMenuItem.Click += zapiszToolStripMenuItem_Click;
             //
             // zapiszJakoToolStripMenuItem
@@ -173,7 +175,7 @@
             zapiszJakoToolStripMenuItem.Name = "zapiszJakoToolStripMenuItem";
             zapiszJakoToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.S;
             zapiszJakoToolStripMenuItem.Size = new Size(180, 22);
-            zapiszJakoToolStripMenuItem.Text = "Zapisz jako...";
+            zapiszJakoToolStripMenuItem.Text = "Zapisz &jako...";
             zapiszJakoToolStripMenuItem.Click += zapiszJakoToolStripMenuItem_Click;
             //
             // eksportujWavToolStripMenuItem
@@ -181,7 +183,7 @@
             eksportujWavToolStripMenuItem.Name = "eksportujWavToolStripMenuItem";
             eksportujWavToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.E;
             eksportujWavToolStripMenuItem.Size = new Size(240, 22);
-            eksportujWavToolStripMenuItem.Text = "Eksportuj do WAV...";
+            eksportujWavToolStripMenuItem.Text = "&Eksportuj do WAV...";
             eksportujWavToolStripMenuItem.Click += eksportujWavToolStripMenuItem_Click;
             //
             // edycjaToolStripMenuItem
@@ -189,7 +191,7 @@
             edycjaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { listaZrodelToolStripMenuItem, dodajZrodloToolStripMenuItem, edytujZrodloToolStripMenuItem, usunZrodloToolStripMenuItem, trybEdycjiToolStripMenuItem });
             edycjaToolStripMenuItem.Name = "edycjaToolStripMenuItem";
             edycjaToolStripMenuItem.Size = new Size(56, 20);
-            edycjaToolStripMenuItem.Text = "Edycja";
+            edycjaToolStripMenuItem.Text = "&Edycja";
             //
             // trybEdycjiToolStripMenuItem
             //
@@ -197,7 +199,7 @@
             trybEdycjiToolStripMenuItem.Name = "trybEdycjiToolStripMenuItem";
             trybEdycjiToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.E;
             trybEdycjiToolStripMenuItem.Size = new Size(180, 22);
-            trybEdycjiToolStripMenuItem.Text = "Dodawanie źródeł myszą";
+            trybEdycjiToolStripMenuItem.Text = "Dodawanie źródeł &myszą";
             trybEdycjiToolStripMenuItem.CheckedChanged += editMode_CheckedChanged;
             //
             // dodajZrodloToolStripMenuItem
@@ -205,7 +207,7 @@
             dodajZrodloToolStripMenuItem.Name = "dodajZrodloToolStripMenuItem";
             dodajZrodloToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.D;
             dodajZrodloToolStripMenuItem.Size = new Size(180, 22);
-            dodajZrodloToolStripMenuItem.Text = "Dodaj źródło...";
+            dodajZrodloToolStripMenuItem.Text = "&Dodaj źródło...";
             dodajZrodloToolStripMenuItem.Click += dodajZrodloToolStripMenuItem_Click;
             //
             // edytujZrodloToolStripMenuItem
@@ -215,7 +217,7 @@
             edytujZrodloToolStripMenuItem.Name = "edytujZrodloToolStripMenuItem";
             edytujZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Enter";
             edytujZrodloToolStripMenuItem.Size = new Size(180, 22);
-            edytujZrodloToolStripMenuItem.Text = "Edytuj źródło...";
+            edytujZrodloToolStripMenuItem.Text = "&Edytuj źródło...";
             edytujZrodloToolStripMenuItem.Click += buttonEditSource_Click;
             //
             // usunZrodloToolStripMenuItem
@@ -223,7 +225,7 @@
             usunZrodloToolStripMenuItem.Name = "usunZrodloToolStripMenuItem";
             usunZrodloToolStripMenuItem.ShortcutKeyDisplayString = "Delete";
             usunZrodloToolStripMenuItem.Size = new Size(180, 22);
-            usunZrodloToolStripMenuItem.Text = "Usuń źródło";
+            usunZrodloToolStripMenuItem.Text = "&Usuń źródło";
             usunZrodloToolStripMenuItem.Click += buttonDeleteSource_Click;
             //
             // listaZrodelToolStripMenuItem
@@ -231,7 +233,7 @@
             listaZrodelToolStripMenuItem.Name = "listaZrodelToolStripMenuItem";
             listaZrodelToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.L;
             listaZrodelToolStripMenuItem.Size = new Size(180, 22);
-            listaZrodelToolStripMenuItem.Text = "Lista źródeł";
+            listaZrodelToolStripMenuItem.Text = "&Lista źródeł";
             listaZrodelToolStripMenuItem.Click += listaZrodelToolStripMenuItem_Click;
             //
             // contextMenuSources
@@ -245,7 +247,7 @@
             edytujZrodloContextMenuItem.Name = "edytujZrodloContextMenuItem";
             edytujZrodloContextMenuItem.ShortcutKeyDisplayString = "Enter";
             edytujZrodloContextMenuItem.Size = new Size(139, 22);
-            edytujZrodloContextMenuItem.Text = "Edytuj...";
+            edytujZrodloContextMenuItem.Text = "&Edytuj...";
             edytujZrodloContextMenuItem.Click += buttonEditSource_Click;
             //
             // usunZrodloContextMenuItem
@@ -253,7 +255,7 @@
             usunZrodloContextMenuItem.Name = "usunZrodloContextMenuItem";
             usunZrodloContextMenuItem.ShortcutKeyDisplayString = "Delete";
             usunZrodloContextMenuItem.Size = new Size(139, 22);
-            usunZrodloContextMenuItem.Text = "Usuń";
+            usunZrodloContextMenuItem.Text = "&Usuń";
             usunZrodloContextMenuItem.Click += buttonDeleteSource_Click;
             //
             // statusStrip1
