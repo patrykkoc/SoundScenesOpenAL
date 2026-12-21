@@ -197,7 +197,7 @@
             trybEdycjiToolStripMenuItem.Name = "trybEdycjiToolStripMenuItem";
             trybEdycjiToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.E;
             trybEdycjiToolStripMenuItem.Size = new Size(180, 22);
-            trybEdycjiToolStripMenuItem.Text = "Tryb edycji";
+            trybEdycjiToolStripMenuItem.Text = "Dodawanie źródeł myszą";
             trybEdycjiToolStripMenuItem.CheckedChanged += editMode_CheckedChanged;
             //
             // dodajZrodloToolStripMenuItem
@@ -275,7 +275,7 @@
             editModeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             editModeLabel.ForeColor = Color.Black;
             editModeLabel.Name = "editModeLabel";
-            editModeLabel.Text = "TRYB EDYCJI";
+            editModeLabel.Text = "DODAWANIE MYSZĄ";
             editModeLabel.Visible = false;
             statusLabel.Size = new Size(0, 17);
             //
@@ -334,8 +334,8 @@
             toolStripButtonEdit.CheckOnClick = true;
             toolStripButtonEdit.DisplayStyle = ToolStripItemDisplayStyle.Text;
             toolStripButtonEdit.Name = "toolStripButtonEdit";
-            toolStripButtonEdit.Text = "Edycja";
-            toolStripButtonEdit.ToolTipText = "Tryb edycji: kliknięcie na planszy dodaje źródło (Ctrl+E)";
+            toolStripButtonEdit.Text = "Dodaj myszą";
+            toolStripButtonEdit.ToolTipText = "Kliknięcie na planszy dodaje źródło w tym miejscu (Ctrl+E)";
             toolStripButtonEdit.CheckedChanged += editMode_CheckedChanged;
             //
             // panelSources

@@ -171,7 +171,8 @@ namespace SoundScenesOpenAL_GUI
                 : _scene?.Listener;
         }
 
-        // Tryb edycji przełączany z trzech miejsc: przycisk "Edycja" na pasku narzędzi, menu Edycja i Ctrl+E.
+        // Tryb edycji ("Dodawanie źródeł myszą") przełączany z trzech miejsc: przycisk "Dodaj myszą" na pasku narzędzi,
+        // menu Edycja i Ctrl+E.
         // Wspólna obsługa: drugi przełącznik dostaje ten sam stan (zmiana na tę samą wartość nie wywołuje zdarzenia ponownie).
         private void editMode_CheckedChanged(object? sender, EventArgs e)
         {
@@ -188,7 +189,7 @@ namespace SoundScenesOpenAL_GUI
 
         private bool isEditMode() => trybEdycjiToolStripMenuItem.Checked;
 
-        // Widoczne oznaczenie trybu: pomarańczowa etykieta "TRYB EDYCJI" w pasku stanu i celownik nad planszą.
+        // Widoczne oznaczenie trybu: pomarańczowa etykieta "DODAWANIE MYSZĄ" w pasku stanu i celownik nad planszą.
         // W trakcie odtwarzania klik obraca kamerę, więc wtedy zwykła strzałka. Wołane też z setPlaybackButtons.
         private void updateEditModeView()
         {
