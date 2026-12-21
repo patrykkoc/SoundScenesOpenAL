@@ -1,0 +1,109 @@
+{
+  "Sources": [
+    {
+      "Name": "Auto po kwadracie wokół słuchacza (2 okrążenia zgodnie z zegarem)",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -5,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 0
+        },
+        {
+          "Position": {
+            "X": 5,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 2
+        },
+        {
+          "Position": {
+            "X": 5,
+            "Y": 0.0,
+            "Z": 5
+          },
+          "Time": 4
+        },
+        {
+          "Position": {
+            "X": -5,
+            "Y": 0.0,
+            "Z": 5
+          },
+          "Time": 6
+        },
+        {
+          "Position": {
+            "X": -5,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 8
+        },
+        {
+          "Position": {
+            "X": 5,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 10
+        },
+        {
+          "Position": {
+            "X": 5,
+            "Y": 0.0,
+            "Z": 5
+          },
+          "Time": 12
+        },
+        {
+          "Position": {
+            "X": -5,
+            "Y": 0.0,
+            "Z": 5
+          },
+          "Time": 14
+        },
+        {
+          "Position": {
+            "X": -5,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 16
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    }
+  ],
+  "Listener": {
+    "Position": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "OrientationForward": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "OrientationUp": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Velocity": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "Name": "Test D - auto jedzie po kwadracie wokół słuchacza"
+}

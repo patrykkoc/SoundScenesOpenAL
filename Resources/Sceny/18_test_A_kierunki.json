@@ -1,0 +1,235 @@
+{
+  "Sources": [
+    {
+      "Name": "1. godzina 12",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -0.0,
+            "Y": 0.0,
+            "Z": -3.0
+          },
+          "Time": 1
+        },
+        {
+          "Position": {
+            "X": -0.0,
+            "Y": 0.0,
+            "Z": -3.0
+          },
+          "Time": 6
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "2. godzina 3",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 3.0,
+            "Y": 0.0,
+            "Z": -0.0
+          },
+          "Time": 8
+        },
+        {
+          "Position": {
+            "X": 3.0,
+            "Y": 0.0,
+            "Z": -0.0
+          },
+          "Time": 13
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "3. godzina 6",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 0.0,
+            "Y": 0.0,
+            "Z": 3.0
+          },
+          "Time": 15
+        },
+        {
+          "Position": {
+            "X": 0.0,
+            "Y": 0.0,
+            "Z": 3.0
+          },
+          "Time": 20
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "4. godzina 9",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -3.0,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Time": 22
+        },
+        {
+          "Position": {
+            "X": -3.0,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Time": 27
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "5. godzina 2",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 2.598,
+            "Y": 0.0,
+            "Z": -1.5
+          },
+          "Time": 29
+        },
+        {
+          "Position": {
+            "X": 2.598,
+            "Y": 0.0,
+            "Z": -1.5
+          },
+          "Time": 34
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "6. godzina 7",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -1.5,
+            "Y": 0.0,
+            "Z": 2.598
+          },
+          "Time": 36
+        },
+        {
+          "Position": {
+            "X": -1.5,
+            "Y": 0.0,
+            "Z": 2.598
+          },
+          "Time": 41
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "7. godzina 5",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 1.5,
+            "Y": 0.0,
+            "Z": 2.598
+          },
+          "Time": 43
+        },
+        {
+          "Position": {
+            "X": 1.5,
+            "Y": 0.0,
+            "Z": 2.598
+          },
+          "Time": 48
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "8. godzina 10",
+      "SoundFilePath": "Resources/dzwiekiMono/SamochodPostoj.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -2.598,
+            "Y": 0.0,
+            "Z": -1.5
+          },
+          "Time": 50
+        },
+        {
+          "Position": {
+            "X": -2.598,
+            "Y": 0.0,
+            "Z": -1.5
+          },
+          "Time": 55
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    }
+  ],
+  "Listener": {
+    "Position": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "OrientationForward": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "OrientationUp": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Velocity": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "Name": "Test A - kierunki: auto na postoju 3 m w 8 miejscach"
+}

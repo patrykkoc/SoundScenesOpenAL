@@ -1,0 +1,131 @@
+{
+  "Sources": [
+    {
+      "Name": "Auto 1 z lewa w prawo (bliski pas)",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -25,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 2
+        },
+        {
+          "Position": {
+            "X": 25,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 7
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "Auto 2 z prawa w lewo (daleki pas)",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 25,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 8
+        },
+        {
+          "Position": {
+            "X": -25,
+            "Y": 0.0,
+            "Z": -5
+          },
+          "Time": 12.2
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "Auto 3 z lewa w prawo (bliski pas)",
+      "SoundFilePath": "Resources/dzwiekiMono/samochod.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -25,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 11.5
+        },
+        {
+          "Position": {
+            "X": 25,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 16
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "Sygnalizator zielone (przód, 7 m)",
+      "SoundFilePath": "Resources/dzwiekiMono/ZieloneSwiatloPrzejscieDlaPieszych.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 1,
+            "Y": 0.0,
+            "Z": -7
+          },
+          "Time": 17
+        },
+        {
+          "Position": {
+            "X": 1,
+            "Y": 0.0,
+            "Z": -7
+          },
+          "Time": 32
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    }
+  ],
+  "Listener": {
+    "Position": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "OrientationForward": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "OrientationUp": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Velocity": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "Name": "Test B - przejście dla pieszych"
+}

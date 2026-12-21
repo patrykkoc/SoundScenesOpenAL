@@ -1,0 +1,105 @@
+{
+  "Sources": [
+    {
+      "Name": "Zapowiedź z głośnika (przód-lewo, 10 m)",
+      "SoundFilePath": "Resources/dzwiekiMono/pociagzapowiedz-Siedlce.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -6,
+            "Y": 0.0,
+            "Z": -8
+          },
+          "Time": 0
+        },
+        {
+          "Position": {
+            "X": -6,
+            "Y": 0.0,
+            "Z": -8
+          },
+          "Time": 20.3
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": false
+    },
+    {
+      "Name": "Kroki męskie zza pleców do przodu po prawej",
+      "SoundFilePath": "Resources/dzwiekiMono/KrokiMeskie.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": 2,
+            "Y": 0.0,
+            "Z": 8
+          },
+          "Time": 3
+        },
+        {
+          "Position": {
+            "X": 2,
+            "Y": 0.0,
+            "Z": -8
+          },
+          "Time": 15
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    },
+    {
+      "Name": "Szpilki z lewa w prawo przed słuchaczem",
+      "SoundFilePath": "Resources/dzwiekiMono/Kobieta-szpilki-stacja.wav",
+      "Path": [
+        {
+          "Position": {
+            "X": -6,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 9
+        },
+        {
+          "Position": {
+            "X": 6,
+            "Y": 0.0,
+            "Z": -3
+          },
+          "Time": 17.5
+        }
+      ],
+      "Gain": 1.0,
+      "Pitch": 1,
+      "ReferenceDistance": 1.0,
+      "Loop": true
+    }
+  ],
+  "Listener": {
+    "Position": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "OrientationForward": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "OrientationUp": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Velocity": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "Name": "Test C - dworzec"
+}
