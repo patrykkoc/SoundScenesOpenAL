@@ -34,6 +34,14 @@
             uruchomSceneToolStripMenuItem = new ToolStripMenuItem();
             zatrzymajSceneToolStripMenuItem = new ToolStripMenuItem();
             odtwarzanieToolStripMenuItem = new ToolStripMenuItem();
+            ustawieniaToolStripMenuItem = new ToolStripMenuItem();
+            hrtfToolStripMenuItem = new ToolStripMenuItem();
+            hrtfWlaczonyToolStripMenuItem = new ToolStripMenuItem();
+            hrtfWylaczonyToolStripMenuItem = new ToolStripMenuItem();
+            hrtfDomyslnyToolStripMenuItem = new ToolStripMenuItem();
+            pomocToolStripMenuItem = new ToolStripMenuItem();
+            skrotyKlawiszoweToolStripMenuItem = new ToolStripMenuItem();
+            oProgramieToolStripMenuItem = new ToolStripMenuItem();
             pauzaToolStripMenuItem = new ToolStripMenuItem();
             toolStripButtonPause = new ToolStripButton();
             otwórzToolStripMenuItem1 = new ToolStripMenuItem();
@@ -79,7 +87,7 @@
             // 
             // Litery po "&" = skróty mnemoniczne (Alt+litera otwiera menu, w otwartym menu sama litera wybiera
             // pozycję) - dla czytnika ekranu (NVDA) i obsługi bez myszy; na każdym poziomie menu litery są różne
-            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem, odtwarzanieToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { plikToolStripMenuItem1, edycjaToolStripMenuItem, odtwarzanieToolStripMenuItem, ustawieniaToolStripMenuItem, pomocToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(800, 24);
@@ -107,6 +115,67 @@
             odtwarzanieToolStripMenuItem.Name = "odtwarzanieToolStripMenuItem";
             odtwarzanieToolStripMenuItem.Size = new Size(84, 20);
             odtwarzanieToolStripMenuItem.Text = "&Odtwarzanie";
+            //
+            // ustawieniaToolStripMenuItem
+            //
+            ustawieniaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { hrtfToolStripMenuItem });
+            ustawieniaToolStripMenuItem.Name = "ustawieniaToolStripMenuItem";
+            ustawieniaToolStripMenuItem.Size = new Size(76, 20);
+            ustawieniaToolStripMenuItem.Text = "&Ustawienia";
+            //
+            // hrtfToolStripMenuItem
+            // Trzy tryby jak klawisz "h" w konsoli; obsługa wspólna w MainForm.hrtfMode_Click
+            //
+            hrtfToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { hrtfWlaczonyToolStripMenuItem, hrtfWylaczonyToolStripMenuItem, hrtfDomyslnyToolStripMenuItem });
+            hrtfToolStripMenuItem.Name = "hrtfToolStripMenuItem";
+            hrtfToolStripMenuItem.Size = new Size(180, 22);
+            hrtfToolStripMenuItem.Text = "&HRTF";
+            //
+            // hrtfWlaczonyToolStripMenuItem
+            //
+            hrtfWlaczonyToolStripMenuItem.Checked = true;
+            hrtfWlaczonyToolStripMenuItem.Name = "hrtfWlaczonyToolStripMenuItem";
+            hrtfWlaczonyToolStripMenuItem.Size = new Size(180, 22);
+            hrtfWlaczonyToolStripMenuItem.Text = "&Włączony";
+            hrtfWlaczonyToolStripMenuItem.Click += hrtfMode_Click;
+            //
+            // hrtfWylaczonyToolStripMenuItem
+            //
+            hrtfWylaczonyToolStripMenuItem.Name = "hrtfWylaczonyToolStripMenuItem";
+            hrtfWylaczonyToolStripMenuItem.Size = new Size(180, 22);
+            hrtfWylaczonyToolStripMenuItem.Text = "W&yłączony";
+            hrtfWylaczonyToolStripMenuItem.Click += hrtfMode_Click;
+            //
+            // hrtfDomyslnyToolStripMenuItem
+            //
+            hrtfDomyslnyToolStripMenuItem.Name = "hrtfDomyslnyToolStripMenuItem";
+            hrtfDomyslnyToolStripMenuItem.Size = new Size(180, 22);
+            hrtfDomyslnyToolStripMenuItem.Text = "&Domyślny";
+            hrtfDomyslnyToolStripMenuItem.Click += hrtfMode_Click;
+            //
+            // pomocToolStripMenuItem
+            // "Pomo&c" (Alt+C), bo P ma już Plik
+            //
+            pomocToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { skrotyKlawiszoweToolStripMenuItem, oProgramieToolStripMenuItem });
+            pomocToolStripMenuItem.Name = "pomocToolStripMenuItem";
+            pomocToolStripMenuItem.Size = new Size(57, 20);
+            pomocToolStripMenuItem.Text = "Pomo&c";
+            //
+            // skrotyKlawiszoweToolStripMenuItem
+            // F1 w oknie głównym; w okienku źródła F1 pokazuje pomoc do okienka (AddSourceForm.OnHelpRequested)
+            //
+            skrotyKlawiszoweToolStripMenuItem.Name = "skrotyKlawiszoweToolStripMenuItem";
+            skrotyKlawiszoweToolStripMenuItem.ShortcutKeys = Keys.F1;
+            skrotyKlawiszoweToolStripMenuItem.Size = new Size(200, 22);
+            skrotyKlawiszoweToolStripMenuItem.Text = "&Skróty klawiszowe";
+            skrotyKlawiszoweToolStripMenuItem.Click += skrotyKlawiszoweToolStripMenuItem_Click;
+            //
+            // oProgramieToolStripMenuItem
+            //
+            oProgramieToolStripMenuItem.Name = "oProgramieToolStripMenuItem";
+            oProgramieToolStripMenuItem.Size = new Size(200, 22);
+            oProgramieToolStripMenuItem.Text = "&O programie";
+            oProgramieToolStripMenuItem.Click += oProgramieToolStripMenuItem_Click;
             //
             // pauzaToolStripMenuItem
             // Spacja (w trakcie odtwarzania) obsługiwana w ProcessCmdKey - pozycja menu nie może mieć jej jako skrótu
@@ -431,6 +500,14 @@
         private ToolStripMenuItem uruchomSceneToolStripMenuItem;
         private ToolStripMenuItem zatrzymajSceneToolStripMenuItem;
         private ToolStripMenuItem odtwarzanieToolStripMenuItem;
+        private ToolStripMenuItem ustawieniaToolStripMenuItem;
+        private ToolStripMenuItem hrtfToolStripMenuItem;
+        private ToolStripMenuItem hrtfWlaczonyToolStripMenuItem;
+        private ToolStripMenuItem hrtfWylaczonyToolStripMenuItem;
+        private ToolStripMenuItem hrtfDomyslnyToolStripMenuItem;
+        private ToolStripMenuItem pomocToolStripMenuItem;
+        private ToolStripMenuItem skrotyKlawiszoweToolStripMenuItem;
+        private ToolStripMenuItem oProgramieToolStripMenuItem;
         private ToolStripMenuItem pauzaToolStripMenuItem;
         private ToolStripButton toolStripButtonPause;
         private ToolStripMenuItem otwórzToolStripMenuItem1;

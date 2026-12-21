@@ -178,7 +178,8 @@
             labelReferenceDistance.AutoSize = true;
             labelReferenceDistance.Location = new Point(12, 195);
             labelReferenceDistance.Name = "labelReferenceDistance";
-            labelReferenceDistance.Text = "Odległość o&dniesienia [m]:";
+            // Nazwa opisowa zamiast fachowej "Odległość odniesienia" (AL_REFERENCE_DISTANCE)
+            labelReferenceDistance.Text = "Zas&ięg pełnej głośności [m]:";
             //
             // numericReferenceDistance
             // Opis (AccessibleDescription) NVDA czyta po nazwie pola; ten sam tekst w dymku dla myszy

@@ -185,8 +185,8 @@ namespace SoundScenesOpenAL_GUI
                 return;
             }
 
-            // Stwórz player i uruchom; HRTF włączony jak w konsoli - sceny mają być binauralne
-            var player = new ScenePlayer(_scene, HrtfMode.Enabled);
+            // Stwórz player i uruchom; tryb HRTF z menu Ustawienia (na starcie włączony jak w konsoli - sceny mają być binauralne)
+            var player = new ScenePlayer(_scene, _hrtfMode);
             _scenePlayer = player;
             setPlaybackButtons(isPlaying: true);
 
@@ -337,6 +337,51 @@ namespace SoundScenesOpenAL_GUI
             }
             // Także po błędzie: "Zapisz jako" zmienia nazwę nowej sceny jeszcze przed zapisem
             updateTitle();
+        }
+
+        // Tryb HRTF dla kolejnych odtworzeń (menu Ustawienia → HRTF), jak klawisz "h" w konsoli. Działa od następnego
+        // uruchomienia sceny - kontekst OpenAL z HRTF powstaje przy starcie. Eksport do WAV ma HRTF zawsze włączony.
+        private HrtfMode _hrtfMode = HrtfMode.Enabled;
+
+        // Wspólna obsługa trzech pozycji podmenu HRTF; zaznaczona jest zawsze dokładnie jedna (NVDA czyta "zaznaczone")
+        private void hrtfMode_Click(object? sender, EventArgs e)
+        {
+            if (sender == hrtfWylaczonyToolStripMenuItem)
+                _hrtfMode = HrtfMode.Disabled;
+            else if (sender == hrtfDomyslnyToolStripMenuItem)
+                _hrtfMode = HrtfMode.Default;
+            else
+                _hrtfMode = HrtfMode.Enabled;
+
+            hrtfWlaczonyToolStripMenuItem.Checked = _hrtfMode == HrtfMode.Enabled;
+            hrtfWylaczonyToolStripMenuItem.Checked = _hrtfMode == HrtfMode.Disabled;
+            hrtfDomyslnyToolStripMenuItem.Checked = _hrtfMode == HrtfMode.Default;
+
+            string mode = _hrtfMode switch
+            {
+                HrtfMode.Enabled => "włączony",
+                HrtfMode.Disabled => "wyłączony",
+                _ => "domyślny (decyduje OpenAL Soft)"
+            };
+            statusLabel.Text = $"HRTF: {mode} - od następnego uruchomienia sceny.";
+        }
+
+        // Menu Pomoc: okienko z tekstem z HelpTexts. F1 w oknie głównym = skróty klawiszowe
+        // (w okienku źródła F1 pokazuje pomoc do okienka - AddSourceForm.OnHelpRequested)
+        private void skrotyKlawiszoweToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            showHelp("Skróty klawiszowe", HelpTexts.MainWindow);
+        }
+
+        private void oProgramieToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            showHelp("O programie", HelpTexts.About);
+        }
+
+        private void showHelp(string title, string text)
+        {
+            using var help = new HelpForm(title, text);
+            help.ShowDialog(this);
         }
 
         // Eksport do WAV w tle; _exportCts != null, dopóki trwa (Esc albo zamknięcie okna przerywa)

@@ -89,6 +89,15 @@ namespace SoundScenesOpenAL_GUI
             initSegments();
         }
 
+        // F1 (pomoc kontekstowa): co można zrobić w tym okienku i jakimi klawiszami. F1 w dowolnym polu trafia tutaj -
+        // kontrolka bez własnej obsługi przekazuje HelpRequested do rodzica, czyli do okienka
+        protected override void OnHelpRequested(HelpEventArgs hevent)
+        {
+            hevent.Handled = true;
+            using var help = new HelpForm($"Pomoc - {Text}", HelpTexts.SourceDialog);
+            help.ShowDialog(this);
+        }
+
         // Odcinek ruchu tak, jak go wpisano w pola - tekst, bo liczby sprawdza dopiero OK (BuildPath),
         // a kierunek przy postoju może zostać pusty
         private sealed class SegmentText
