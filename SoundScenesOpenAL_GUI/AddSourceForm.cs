@@ -39,6 +39,7 @@ namespace SoundScenesOpenAL_GUI
             // wpisanej liczby (Enter, przejście do innego pola), a nie przy każdej wpisanej cyfrze
             numericX.ValueChanged += (_, _) => StartPositionChanged?.Invoke(this, EventArgs.Empty);
             numericZ.ValueChanged += (_, _) => StartPositionChanged?.Invoke(this, EventArgs.Empty);
+            initSegments();
         }
 
         // Edycja istniejącego źródła: pola wypełnione jego danymi, odcinki odczytane ze ścieżki (PathBuilder.TryGetSegments)
@@ -63,7 +64,12 @@ namespace SoundScenesOpenAL_GUI
             if (PathBuilder.TryGetSegments(existing.Path, out var segments, out string? reason))
             {
                 foreach (var segment in segments)
-                    gridSegments.Rows.Add(FormatNumber(segment.AngleDegrees), FormatNumber(segment.Speed), FormatNumber(segment.EndTime));
+                    _segments.Add(new SegmentText
+                    {
+                        Direction = FormatNumber(segment.AngleDegrees),
+                        Speed = FormatNumber(segment.Speed),
+                        EndTime = FormatNumber(segment.EndTime)
+                    });
             }
             else
             {
@@ -71,19 +77,145 @@ namespace SoundScenesOpenAL_GUI
                 numericX.Enabled = false;
                 numericZ.Enabled = false;
                 numericStartTime.Enabled = false;
-                gridSegments.Enabled = false;
+                _segmentsLocked = true;
                 labelSegments.Text = $"Ruchu tego źródła nie da się pokazać jako odcinki ({reason}). Ruch zostaje bez zmian; pozostałe pola można zmienić.";
             }
 
             // Zdarzenia podpięte po wypełnieniu pól, żeby samo wypełnienie nie liczyło się jako zmiana
+            // (zmiany odcinków ustawiają _pathEdited same: dodanie, usunięcie, wpisanie w pole odcinka)
             numericX.ValueChanged += (_, _) => _pathEdited = true;
             numericZ.ValueChanged += (_, _) => _pathEdited = true;
             numericStartTime.ValueChanged += (_, _) => _pathEdited = true;
-            gridSegments.CellValueChanged += (_, _) => _pathEdited = true;
-            gridSegments.RowsRemoved += (_, _) => _pathEdited = true;
+            initSegments();
         }
 
-        // Liczba do komórki tabeli: do 4 miejsc po przecinku, separator jak w systemie (ParseCell przyjmie przecinek i kropkę)
+        // Odcinek ruchu tak, jak go wpisano w pola - tekst, bo liczby sprawdza dopiero OK (BuildPath),
+        // a kierunek przy postoju może zostać pusty
+        private sealed class SegmentText
+        {
+            public string Direction = "";
+            public string Speed = "";
+            public string EndTime = "";
+        }
+
+        // Odcinki w kolejności czasu; indeks = pozycja na liście listSegments
+        private readonly List<SegmentText> _segments = new();
+        // Ruchu edytowanego źródła nie da się pokazać jako odcinki - lista, pola i przyciski odcinków wyłączone
+        private bool _segmentsLocked;
+        // Wypełnianie pól z zaznaczonego odcinka albo podmiana tekstu na liście - to nie jest zmiana wpisana przez użytkownika
+        private bool _updatingSegmentView;
+
+        // Lista odcinków + trzy pola (Kierunek, Prędkość, Czas końca) pokazujące zaznaczony odcinek. Wpisanie w pole
+        // od razu zmienia ten odcinek i jego opis na liście. Wspólne dla dodawania i edycji źródła.
+        private void initSegments()
+        {
+            listSegments.SelectedIndexChanged += (_, _) =>
+            {
+                if (!_updatingSegmentView)
+                    showSelectedSegment();
+            };
+            textBoxDirection.TextChanged += segmentField_TextChanged;
+            textBoxSpeed.TextChanged += segmentField_TextChanged;
+            textBoxEndTime.TextChanged += segmentField_TextChanged;
+            listSegments.Enabled = !_segmentsLocked;
+            refreshSegmentList(_segments.Count > 0 ? 0 : -1);
+        }
+
+        // Opis odcinka na liście, np. "2. kierunek 90°, prędkość 5 m/s, do 4 s"; puste pole = "brak"
+        private string describeSegment(int index)
+        {
+            var segment = _segments[index];
+            string direction = segment.Direction.Length > 0 ? $"kierunek {segment.Direction}°" : "kierunek: brak";
+            string speed = segment.Speed.Length > 0 ? $"prędkość {segment.Speed} m/s" : "prędkość: brak";
+            string endTime = segment.EndTime.Length > 0 ? $"do {segment.EndTime} s" : "czas końca: brak";
+            return $"{index + 1}. {direction}, {speed}, {endTime}";
+        }
+
+        // Lista od nowa (po dodaniu/usunięciu - numery odcinków się zmieniają) i zaznaczenie odcinka select (-1 = żaden)
+        private void refreshSegmentList(int select)
+        {
+            _updatingSegmentView = true;
+            listSegments.BeginUpdate();
+            listSegments.Items.Clear();
+            for (int i = 0; i < _segments.Count; i++)
+                listSegments.Items.Add(describeSegment(i));
+            listSegments.EndUpdate();
+            listSegments.SelectedIndex = select;
+            _updatingSegmentView = false;
+            showSelectedSegment();
+        }
+
+        // Pola pokazują zaznaczony odcinek; bez zaznaczenia są puste i wyłączone (Tab je pomija).
+        // Nazwy pól dla czytnika ekranu z numerem odcinka, np. "Odcinek 2, prędkość w metrach na sekundę"
+        // (słowa zamiast "[m/s]" z etykiety, które czytnik literuje)
+        private void showSelectedSegment()
+        {
+            int index = listSegments.SelectedIndex;
+            bool hasSegment = index >= 0 && !_segmentsLocked;
+            var segment = hasSegment ? _segments[index] : null;
+
+            _updatingSegmentView = true;
+            textBoxDirection.Text = segment?.Direction ?? "";
+            textBoxSpeed.Text = segment?.Speed ?? "";
+            textBoxEndTime.Text = segment?.EndTime ?? "";
+            _updatingSegmentView = false;
+
+            string prefix = hasSegment ? $"Odcinek {index + 1}, " : "";
+            textBoxDirection.AccessibleName = prefix + "kierunek w stopniach";
+            textBoxSpeed.AccessibleName = prefix + "prędkość w metrach na sekundę";
+            textBoxEndTime.AccessibleName = prefix + "czas końca w sekundach";
+            textBoxDirection.Enabled = hasSegment;
+            textBoxSpeed.Enabled = hasSegment;
+            textBoxEndTime.Enabled = hasSegment;
+
+            // "Usuń odcinek" tylko, gdy jest zaznaczony odcinek; przy zablokowanym ruchu oba przyciski wyłączone
+            buttonAddSegment.Enabled = !_segmentsLocked;
+            buttonRemoveSegment.Enabled = hasSegment;
+        }
+
+        // Wpisanie w pole zmienia zaznaczony odcinek i jego opis na liście (bez przebudowy listy - zaznaczenie zostaje)
+        private void segmentField_TextChanged(object? sender, EventArgs e)
+        {
+            int index = listSegments.SelectedIndex;
+            if (_updatingSegmentView || index < 0)
+                return;
+            var segment = _segments[index];
+            segment.Direction = textBoxDirection.Text.Trim();
+            segment.Speed = textBoxSpeed.Text.Trim();
+            segment.EndTime = textBoxEndTime.Text.Trim();
+            _pathEdited = true;
+
+            _updatingSegmentView = true;
+            listSegments.Items[index] = describeSegment(index);
+            _updatingSegmentView = false;
+        }
+
+        // Nowy pusty odcinek na końcu listy, zaznaczony; fokus od razu w polu Kierunek (Tab: Prędkość, Czas końca)
+        private void buttonAddSegment_Click(object? sender, EventArgs e)
+        {
+            _segments.Add(new SegmentText());
+            _pathEdited = true;
+            refreshSegmentList(_segments.Count - 1);
+            textBoxDirection.Focus();
+        }
+
+        // Usuwa zaznaczony odcinek; zaznaczenie przechodzi na następny (albo poprzedni, gdy usunięto ostatni).
+        // Fokus na listę, a gdy lista jest pusta - na "Dodaj odcinek" (wyłączona lista nie może mieć fokusu)
+        private void buttonRemoveSegment_Click(object? sender, EventArgs e)
+        {
+            int index = listSegments.SelectedIndex;
+            if (index < 0)
+                return;
+            _segments.RemoveAt(index);
+            _pathEdited = true;
+            refreshSegmentList(Math.Min(index, _segments.Count - 1));
+            if (_segments.Count > 0)
+                listSegments.Focus();
+            else
+                buttonAddSegment.Focus();
+        }
+
+        // Liczba do pola odcinka: do 4 miejsc po przecinku, separator jak w systemie (ParseNumber przyjmie przecinek i kropkę)
         private static string FormatNumber(float? value)
         {
             return value?.ToString("0.####", CultureInfo.CurrentCulture) ?? "";
@@ -164,7 +296,7 @@ namespace SoundScenesOpenAL_GUI
             return path.Select(p => new MovementPoint { Position = p.Position, Time = p.Time }).ToList();
         }
 
-        // Ścieżka z pól: punkt startowy + odcinki z tabeli
+        // Ścieżka z pól: punkt startowy + odcinki z listy
         private List<MovementPoint> BuildPath()
         {
             var path = new List<MovementPoint>
@@ -176,44 +308,34 @@ namespace SoundScenesOpenAL_GUI
                 }
             };
 
-            int rowNumber = 0;
-            foreach (DataGridViewRow row in gridSegments.Rows)
+            for (int i = 0; i < _segments.Count; i++)
             {
-                // Ostatni pusty wiersz tabeli służy do dopisywania - pomijamy go
-                if (row.IsNewRow)
-                    continue;
-                rowNumber++;
-
-                float speed = ParseCell(row, columnSpeed, rowNumber);
-                float endTime = ParseCell(row, columnEndTime, rowNumber);
+                var segment = _segments[i];
+                int number = i + 1;
+                float speed = ParseNumber(segment.Speed, "Prędkość", number);
+                float endTime = ParseNumber(segment.EndTime, "Czas końca", number);
                 // Przy postoju (prędkość 0) kierunek nic nie zmienia, więc może zostać pusty
-                float direction = speed == 0f && CellText(row, columnDirection).Length == 0
+                float direction = speed == 0f && segment.Direction.Length == 0
                     ? 0f
-                    : ParseCell(row, columnDirection, rowNumber);
+                    : ParseNumber(segment.Direction, "Kierunek", number);
                 try
                 {
                     PathBuilder.AddSegment(path, direction, speed, endTime);
                 }
                 catch (ArgumentException ex)
                 {
-                    throw new ArgumentException($"Odcinek {rowNumber}: {ex.Message}");
+                    throw new ArgumentException($"Odcinek {number}: {ex.Message}");
                 }
             }
             return path;
         }
 
-        private static string CellText(DataGridViewRow row, DataGridViewColumn column)
+        // Liczba z pola odcinka; przecinek i kropka jako separator dziesiętny (jak w CSV)
+        private static float ParseNumber(string text, string fieldName, int segmentNumber)
         {
-            return Convert.ToString(row.Cells[column.Index].Value)?.Trim() ?? "";
-        }
-
-        // Liczba z komórki; przecinek i kropka jako separator dziesiętny (jak w CSV)
-        private static float ParseCell(DataGridViewRow row, DataGridViewColumn column, int rowNumber)
-        {
-            string text = CellText(row, column);
             if (!float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
                 || !float.IsFinite(value))
-                throw new FormatException($"Odcinek {rowNumber}, kolumna \"{column.HeaderText}\": \"{text}\" nie jest liczbą.");
+                throw new FormatException($"Odcinek {segmentNumber}, pole \"{fieldName}\": \"{text}\" nie jest liczbą.");
             return value;
         }
     }

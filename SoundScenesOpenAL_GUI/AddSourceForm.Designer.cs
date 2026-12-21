@@ -47,10 +47,15 @@
             numericReferenceDistance = new NumericUpDown();
             checkBoxLoop = new CheckBox();
             labelSegments = new Label();
-            gridSegments = new DataGridView();
-            columnDirection = new DataGridViewTextBoxColumn();
-            columnSpeed = new DataGridViewTextBoxColumn();
-            columnEndTime = new DataGridViewTextBoxColumn();
+            listSegments = new ListBox();
+            labelDirection = new Label();
+            textBoxDirection = new TextBox();
+            labelSpeed = new Label();
+            textBoxSpeed = new TextBox();
+            labelEndTime = new Label();
+            textBoxEndTime = new TextBox();
+            buttonAddSegment = new Button();
+            buttonRemoveSegment = new Button();
             buttonOk = new Button();
             buttonCancel = new Button();
             ((System.ComponentModel.ISupportInitialize)numericX).BeginInit();
@@ -58,7 +63,6 @@
             ((System.ComponentModel.ISupportInitialize)numericStartTime).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericGain).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericReferenceDistance).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)gridSegments).BeginInit();
             SuspendLayout();
             //
             // labelFile
@@ -204,39 +208,94 @@
             labelSegments.Location = new Point(12, 250);
             labelSegments.Name = "labelSegments";
             labelSegments.Size = new Size(436, 45);
-            labelSegments.Text = "&Odcinki ruchu. Postój: prędkość 0 i czas końca (kierunek można zostawić pusty). Pusta tabela = źródło stoi do końca sceny, ale scena z samych takich źródeł trwa 0 s.";
+            labelSegments.Text = "&Odcinki ruchu. Postój: prędkość 0 i czas końca (kierunek można zostawić pusty). Brak odcinków = źródło stoi do końca sceny, ale scena z samych takich źródeł trwa 0 s.";
             //
-            // gridSegments
+            // listSegments
+            // Lista + trzy zwykłe pola zamiast tabeli DataGridView: NVDA czytało komórki tabeli z nagłówkiem, numerem wiersza
+            // liczonym od 0 i własnym numerem linii (razem z wierszem nagłówków). Krótka nazwa zamiast całej etykiety nad listą.
             //
-            gridSegments.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridSegments.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            gridSegments.Columns.AddRange(new DataGridViewColumn[] { columnDirection, columnSpeed, columnEndTime });
-            gridSegments.Location = new Point(12, 298);
-            gridSegments.Name = "gridSegments";
-            gridSegments.Size = new Size(436, 132);
-            gridSegments.TabIndex = 9;
+            listSegments.AccessibleName = "Odcinki ruchu";
+            listSegments.FormattingEnabled = true;
+            listSegments.IntegralHeight = false;
+            listSegments.Location = new Point(12, 298);
+            listSegments.Name = "listSegments";
+            listSegments.Size = new Size(436, 79);
+            listSegments.TabIndex = 9;
             //
-            // columnDirection
+            // labelDirection
             //
-            columnDirection.HeaderText = "Kierunek [°]";
-            columnDirection.Name = "columnDirection";
+            labelDirection.AutoSize = true;
+            labelDirection.Location = new Point(12, 388);
+            labelDirection.Name = "labelDirection";
+            labelDirection.TabIndex = 10;
+            labelDirection.Text = "&Kierunek [°]:";
             //
-            // columnSpeed
+            // textBoxDirection
+            // Nazwy pól (z numerem odcinka) ustawia AddSourceForm.showSelectedSegment
             //
-            columnSpeed.HeaderText = "Prędkość [m/s]";
-            columnSpeed.Name = "columnSpeed";
+            textBoxDirection.Location = new Point(172, 385);
+            textBoxDirection.Name = "textBoxDirection";
+            textBoxDirection.Size = new Size(100, 23);
+            textBoxDirection.TabIndex = 11;
             //
-            // columnEndTime
+            // labelSpeed
             //
-            columnEndTime.HeaderText = "Czas końca [s]";
-            columnEndTime.Name = "columnEndTime";
+            labelSpeed.AutoSize = true;
+            labelSpeed.Location = new Point(12, 418);
+            labelSpeed.Name = "labelSpeed";
+            labelSpeed.TabIndex = 12;
+            labelSpeed.Text = "P&rędkość [m/s]:";
+            //
+            // textBoxSpeed
+            //
+            textBoxSpeed.Location = new Point(172, 415);
+            textBoxSpeed.Name = "textBoxSpeed";
+            textBoxSpeed.Size = new Size(100, 23);
+            textBoxSpeed.TabIndex = 13;
+            //
+            // labelEndTime
+            //
+            labelEndTime.AutoSize = true;
+            labelEndTime.Location = new Point(12, 448);
+            labelEndTime.Name = "labelEndTime";
+            labelEndTime.TabIndex = 14;
+            labelEndTime.Text = "&Czas końca [s]:";
+            //
+            // textBoxEndTime
+            //
+            textBoxEndTime.Location = new Point(172, 445);
+            textBoxEndTime.Name = "textBoxEndTime";
+            textBoxEndTime.Size = new Size(100, 23);
+            textBoxEndTime.TabIndex = 15;
+            //
+            // buttonAddSegment
+            //
+            // Opis NVDA czyta po nazwie przycisku (tekst etykiety nad listą, której czytnik nie czyta przy liście)
+            buttonAddSegment.AccessibleDescription = "Dodaje odcinek ruchu na końcu listy i przechodzi do pola Kierunek. Kierunek w stopniach, prędkość w metrach na sekundę, czas końca = chwila sceny w sekundach, w której odcinek się kończy. Postój: prędkość 0 i czas końca, kierunek można zostawić pusty. Brak odcinków = źródło stoi do końca sceny, ale scena z samych takich źródeł trwa 0 s.";
+            buttonAddSegment.Location = new Point(338, 384);
+            buttonAddSegment.Name = "buttonAddSegment";
+            buttonAddSegment.Size = new Size(110, 27);
+            buttonAddSegment.TabIndex = 16;
+            buttonAddSegment.Text = "Dod&aj odcinek";
+            buttonAddSegment.UseVisualStyleBackColor = true;
+            buttonAddSegment.Click += buttonAddSegment_Click;
+            //
+            // buttonRemoveSegment
+            //
+            buttonRemoveSegment.Location = new Point(338, 417);
+            buttonRemoveSegment.Name = "buttonRemoveSegment";
+            buttonRemoveSegment.Size = new Size(110, 27);
+            buttonRemoveSegment.TabIndex = 17;
+            buttonRemoveSegment.Text = "&Usuń odcinek";
+            buttonRemoveSegment.UseVisualStyleBackColor = true;
+            buttonRemoveSegment.Click += buttonRemoveSegment_Click;
             //
             // buttonOk
             //
-            buttonOk.Location = new Point(292, 440);
+            buttonOk.Location = new Point(292, 482);
             buttonOk.Name = "buttonOk";
             buttonOk.Size = new Size(75, 27);
-            buttonOk.TabIndex = 10;
+            buttonOk.TabIndex = 18;
             buttonOk.Text = "OK";
             buttonOk.UseVisualStyleBackColor = true;
             buttonOk.Click += buttonOk_Click;
@@ -244,10 +303,10 @@
             // buttonCancel
             //
             buttonCancel.DialogResult = DialogResult.Cancel;
-            buttonCancel.Location = new Point(373, 440);
+            buttonCancel.Location = new Point(373, 482);
             buttonCancel.Name = "buttonCancel";
             buttonCancel.Size = new Size(75, 27);
-            buttonCancel.TabIndex = 11;
+            buttonCancel.TabIndex = 19;
             buttonCancel.Text = "Anuluj";
             buttonCancel.UseVisualStyleBackColor = true;
             //
@@ -257,7 +316,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = buttonCancel;
-            ClientSize = new Size(460, 479);
+            ClientSize = new Size(460, 521);
             Controls.Add(labelFile);
             Controls.Add(textBoxFile);
             Controls.Add(buttonBrowse);
@@ -275,7 +334,15 @@
             Controls.Add(numericReferenceDistance);
             Controls.Add(checkBoxLoop);
             Controls.Add(labelSegments);
-            Controls.Add(gridSegments);
+            Controls.Add(listSegments);
+            Controls.Add(labelDirection);
+            Controls.Add(textBoxDirection);
+            Controls.Add(labelSpeed);
+            Controls.Add(textBoxSpeed);
+            Controls.Add(labelEndTime);
+            Controls.Add(textBoxEndTime);
+            Controls.Add(buttonAddSegment);
+            Controls.Add(buttonRemoveSegment);
             Controls.Add(buttonOk);
             Controls.Add(buttonCancel);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -290,7 +357,6 @@
             ((System.ComponentModel.ISupportInitialize)numericStartTime).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericGain).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericReferenceDistance).EndInit();
-            ((System.ComponentModel.ISupportInitialize)gridSegments).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -315,10 +381,15 @@
         private NumericUpDown numericReferenceDistance;
         private CheckBox checkBoxLoop;
         private Label labelSegments;
-        private DataGridView gridSegments;
-        private DataGridViewTextBoxColumn columnDirection;
-        private DataGridViewTextBoxColumn columnSpeed;
-        private DataGridViewTextBoxColumn columnEndTime;
+        private ListBox listSegments;
+        private Label labelDirection;
+        private TextBox textBoxDirection;
+        private Label labelSpeed;
+        private TextBox textBoxSpeed;
+        private Label labelEndTime;
+        private TextBox textBoxEndTime;
+        private Button buttonAddSegment;
+        private Button buttonRemoveSegment;
         private Button buttonOk;
         private Button buttonCancel;
     }
